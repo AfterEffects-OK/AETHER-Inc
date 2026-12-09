@@ -926,6 +926,18 @@
         <span id="toast-message">カートに追加しました</span>
     </div>
 
+    <!-- ページ最上部へ戻るフローティングボタン -->
+    <button id="scroll-to-top-btn" type="button" onclick="scrollToTop()" aria-label="ページの一番上に戻る"
+        class="group fixed bottom-6 right-5 sm:right-8 z-40 w-12 h-12 rounded-full glass-card border border-white/20 hover:border-brand-accent/70 bg-brand-gray/85 hover:bg-brand-accent text-white shadow-2xl flex items-center justify-center opacity-0 translate-y-6 pointer-events-none transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none">
+        <span data-i18n="scrollTopLabel"
+            class="absolute right-14 px-3 py-1.5 rounded-full glass-card border border-white/15 bg-brand-dark/95 text-white text-xs font-medium whitespace-nowrap shadow-xl opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 pointer-events-none">
+            トップへ戻る
+        </span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
+
     <!-- ショッピングカート ドロワー (サイドパネル) -->
     <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
     <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-brand-gray border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
@@ -1075,7 +1087,8 @@
                 modalOrderNoLabel: '注文番号:',
                 modalDeliveryLabel: 'お届け予定:',
                 modalDeliveryVal: '明日〜2日以内',
-                modalCloseBtn: 'ストアに戻る'
+                modalCloseBtn: 'ストアに戻る',
+                scrollTopLabel: 'トップへ戻る'
             },
             en: {
                 pageTitle: 'AETHER | Next-Generation Flagship Smartphone',
@@ -1163,7 +1176,8 @@
                 modalOrderNoLabel: 'Order Number:',
                 modalDeliveryLabel: 'Estimated Delivery:',
                 modalDeliveryVal: 'Within 1–2 business days',
-                modalCloseBtn: 'Back to Store'
+                modalCloseBtn: 'Back to Store',
+                scrollTopLabel: 'Back to Top'
             }
         };
 
@@ -1830,6 +1844,18 @@
                     progressBar.style.width = `${scrollPercent}%`;
                 }
 
+                // 1.5 トップへ戻るボタンの表示・非表示制御
+                const scrollTopBtn = document.getElementById('scroll-to-top-btn');
+                if (scrollTopBtn) {
+                    if (targetScrollY > 420) {
+                        scrollTopBtn.classList.remove('opacity-0', 'translate-y-6', 'pointer-events-none');
+                        scrollTopBtn.classList.add('opacity-100', 'translate-y-0');
+                    } else {
+                        scrollTopBtn.classList.add('opacity-0', 'translate-y-6', 'pointer-events-none');
+                        scrollTopBtn.classList.remove('opacity-100', 'translate-y-0');
+                    }
+                }
+
                 // 2. 汎用パララックス層
                 const scrollDelta = targetScrollY - smoothScrollY;
                 const parallaxMultiplier = isMobile ? 0.45 : 1.0;
@@ -2440,6 +2466,14 @@
             toastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-24', 'opacity-0');
             }, 2500);
+        }
+
+        // ページ最上部へスムーズスクロール
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
         }
 
         // 購入完了モーダル制御
