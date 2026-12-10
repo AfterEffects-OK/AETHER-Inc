@@ -101,8 +101,9 @@
         .animate-float-2 { animation: floatSlow 5.2s ease-in-out 1s infinite; }
         .animate-float-3 { animation: floatSlow 4.8s ease-in-out 2s infinite; }
 
-        /* Three.js キャンバスコンテナ（最前面レイヤーで拡大時もテキスト・バッジの上に重なる） */
-        #hero-three-container {
+        /* Three.js キャンバスコンテナ（サブタイトル・余白よりも前面に重なる） */
+        #hero-three-container,
+        #hero-phone-wrapper {
             overflow: visible;
         }
         #hero-three-container canvas {
@@ -198,13 +199,13 @@
                 <h1 class="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-gray-500">
                     AETHER X Pro
                 </h1>
-                <p id="hero-subtitle" class="text-base sm:text-xl text-gray-400 font-light max-w-2xl mx-auto mb-8 leading-relaxed" style="word-break: keep-all; overflow-wrap: anywhere;">
+                <p id="hero-subtitle" class="text-base sm:text-xl text-gray-400 font-light max-w-2xl mx-auto mb-6 leading-relaxed" style="word-break: keep-all; overflow-wrap: anywhere;">
                     <span class="inline-block">重厚なグレード5チタニウムシャーシと</span><span class="inline-block">立体造形48MPトリプルカメラ。</span><span class="inline-block">バッジに触れて細部まで体感してください。</span>
                 </p>
             </div>
 
             <!-- 3Dスマートフォン＆特徴アピールフロートバッジステージ -->
-            <div class="relative max-w-5xl mx-auto mt-4 pt-4 pb-8">
+            <div class="relative max-w-5xl mx-auto -mt-4 sm:-mt-6 pt-2 pb-8 z-30">
 
                 <!-- バッジ 1 (左上): A19 Pro チップ -->
                 <div data-parallax-speed="-0.22" class="scrub-layer hidden md:block absolute left-2 lg:left-8 top-4 z-20">
@@ -342,12 +343,12 @@
                     <span class="glass-card px-3 py-2 rounded-full text-[11px] text-gray-200">6.9" 120Hz OLED</span>
                 </div>
 
-                <!-- Three.js 本格3Dスマートフォンステージ（最前面レイヤー z-40） -->
-                <div class="mx-auto w-80 sm:w-96 md:w-[440px] h-[540px] sm:h-[620px] md:h-[680px] relative z-40 flex flex-col items-center justify-center">
-                    <div id="hero-phone-wrapper" class="w-full h-full relative z-40 cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
-                        <div id="hero-three-container" class="w-full h-full relative z-40"></div>
+                <!-- Three.js 本格3Dスマートフォンステージ（サブタイトル・余白より最前面 z-50） -->
+                <div class="mx-auto w-72 sm:w-80 md:w-96 h-[480px] sm:h-[540px] md:h-[580px] relative z-50 flex flex-col items-center justify-center pointer-events-none">
+                    <div id="hero-phone-wrapper" class="w-full h-full relative z-50 pointer-events-auto cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
+                        <div id="hero-three-container" class="w-full h-full relative z-50"></div>
                     </div>
-                    <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide relative z-10">
+                    <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide relative z-10 pointer-events-auto">
                         ドラッグで自由回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット
                     </p>
                 </div>
