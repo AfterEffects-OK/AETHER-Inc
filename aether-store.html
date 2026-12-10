@@ -102,11 +102,15 @@
         .animate-float-2 { animation: floatSlow 5.2s ease-in-out 1s infinite; }
         .animate-float-3 { animation: floatSlow 4.8s ease-in-out 2s infinite; }
 
-        /* Three.js キャンバスコンテナ */
+        /* Three.js キャンバスコンテナ（最前面レイヤーで拡大時もテキスト・バッジの上に重なる） */
+        #hero-three-container {
+            overflow: visible;
+        }
         #hero-three-container canvas {
             display: block;
             width: 100% !important;
             height: 100% !important;
+            overflow: visible;
             touch-action: pan-y;
         }
 
@@ -175,7 +179,7 @@
     </header>
 
     <!-- 2. ヒーローセクション -->
-    <section id="hero" class="relative min-h-[115vh] pt-32 pb-24 flex flex-col justify-center items-center overflow-hidden">
+    <section id="hero" class="relative min-h-[115vh] pt-32 pb-24 flex flex-col justify-center items-center overflow-x-clip">
         <!-- パララックス背景層 1 -->
         <div data-parallax-speed="0.14" class="scrub-layer absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] bg-blue-600/20 rounded-full blur-[130px] pointer-events-none"></div>
         <div data-parallax-speed="-0.12" class="scrub-layer absolute bottom-10 right-1/4 w-[520px] h-[520px] bg-purple-600/15 rounded-full blur-[110px] pointer-events-none"></div>
@@ -187,8 +191,8 @@
             </span>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 relative w-full">
-            <div data-parallax-speed="-0.08" class="scrub-layer">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative w-full">
+            <div data-parallax-speed="-0.08" class="scrub-layer relative z-10">
                 <p class="text-brand-accent font-semibold tracking-widest uppercase text-xs sm:text-sm mb-3">
                     NEW RELEASE — WEBGL 3D HARDWARE
                 </p>
@@ -322,7 +326,7 @@
                 </div>
 
                 <!-- モバイル用バッジ一覧＆カメラ・側面インタラクティブボタン -->
-                <div class="md:hidden flex flex-wrap justify-center gap-2 mb-6 px-2">
+                <div class="md:hidden flex flex-wrap justify-center gap-2 mb-6 px-2 relative z-20">
                     <button id="mobile-camera-flip-btn" type="button"
                         class="glass-card px-3.5 py-2 rounded-full border border-brand-accent/70 bg-brand-accent/20 text-xs font-semibold text-white flex items-center space-x-1.5 active:scale-95 transition-transform">
                         <span class="w-2 h-2 rounded-full bg-brand-accent animate-ping"></span>
@@ -339,12 +343,12 @@
                     <span class="glass-card px-3 py-2 rounded-full text-[11px] text-gray-200">6.9" 120Hz OLED</span>
                 </div>
 
-                <!-- Three.js 本格3Dスマートフォンステージ -->
-                <div class="mx-auto w-72 sm:w-80 md:w-96 h-[460px] sm:h-[520px] md:h-[560px] relative flex flex-col items-center justify-center">
-                    <div id="hero-phone-wrapper" class="w-full h-full relative cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・クリックで表裏切替">
-                        <div id="hero-three-container" class="w-full h-full"></div>
+                <!-- Three.js 本格3Dスマートフォンステージ（最前面レイヤー z-40） -->
+                <div class="mx-auto w-72 sm:w-80 md:w-96 h-[480px] sm:h-[540px] md:h-[580px] relative z-40 flex flex-col items-center justify-center">
+                    <div id="hero-phone-wrapper" class="w-full h-full relative z-40 cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・クリックで表裏切替">
+                        <div id="hero-three-container" class="w-full h-full relative z-40"></div>
                     </div>
-                    <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide">
+                    <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide relative z-10">
                         ドラッグで自由回転・ホイールでズーム・クリックで表裏切替
                     </p>
                 </div>
@@ -830,9 +834,9 @@
             const scene = new THREE.Scene();
 
             const width = Math.max(container.clientWidth, 280);
-            const height = Math.max(container.clientHeight, 360);
-            const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-            camera.position.set(0, 0.2, 8.2);
+            const height = Math.max(container.clientHeight, 380);
+            const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+            camera.position.set(0, 0.15, 8.6);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setSize(width, height);
@@ -847,7 +851,7 @@
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
             controls.enablePan = false;
-            controls.minDistance = 5.2;
+            controls.minDistance = 6.2;
             controls.maxDistance = 13.5;
 
             // スタジオライティング
@@ -871,7 +875,7 @@
             const phoneGroup = new THREE.Group();
             scene.add(phoneGroup);
 
-            // マテリアル群（添付画像のナチュラルチタニウム調に調整）
+            // マテリアル群（ナチュラルチタニウム調）
             const titaniumFrameMat = new THREE.MeshStandardMaterial({
                 color: 0xa6a197,
                 metalness: 0.78,
@@ -949,7 +953,6 @@
                     curveSegments
                 });
 
-                // 押し出しの中心をZ=0付近に揃えて前後配置をわかりやすくする
                 geo.translate(0, 0, -depth / 2);
 
                 if (normalizeUV) {
@@ -1164,10 +1167,10 @@
             const islandGeo = createExtrudedPanelGeo({
                 width: 0.90,
                 height: 0.94,
-                cornerRadius: 0.34, // 土台の4隅を大きめの角丸に
+                cornerRadius: 0.34,
                 depth: 0.045,
-                bevelSize: 0.025, // エッジの丸み幅
-                bevelThickness: 0.025, // 前後方向のエッジ丸み厚み
+                bevelSize: 0.025,
+                bevelThickness: 0.025,
                 bevelSegments: 10,
                 curveSegments: 32
             });
@@ -1267,9 +1270,10 @@
                 }
             });
 
-            // 初期角度
+            // 初期角度（スケールは固定し、ズーム時は素直に拡大）
             phoneGroup.rotation.y = targetYaw;
             phoneGroup.rotation.x = 0.08;
+            phoneGroup.scale.setScalar(1.0);
 
             const clock = new THREE.Clock();
 
@@ -1277,7 +1281,7 @@
                 requestAnimationFrame(animateThree);
                 const elapsed = clock.getElapsedTime();
 
-                const idleBobY = Math.sin(elapsed * 1.4) * 0.08;
+                const idleBobY = Math.sin(elapsed * 1.4) * 0.06;
                 const idleTiltX = Math.cos(elapsed * 1.1) * 0.04 + 0.06;
                 const subtleYaw = currentViewMode === 'front' ? Math.sin(elapsed * 0.8) * 0.12 : 0;
 
@@ -1293,7 +1297,7 @@
 
             window.addEventListener('resize', () => {
                 const w = Math.max(container.clientWidth, 280);
-                const h = Math.max(container.clientHeight, 360);
+                const h = Math.max(container.clientHeight, 380);
                 camera.aspect = w / h;
                 camera.updateProjectionMatrix();
                 renderer.setSize(w, h);
