@@ -50,7 +50,8 @@
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.14);
         }
-        /* 3D空間と遠近法（奥へ行く面が確実に小さく収束する正しい透視投影） */
+
+        /* 3D空間と遠近法 */
         .perspective-stage {
             perspective: 750px;
             perspective-origin: 50% 50%;
@@ -93,7 +94,7 @@
             will-change: transform, filter;
         }
 
-        /* カメラアイランドの側面壁（2倍スケール立体壁） */
+        /* カメラアイランドの側面壁 */
         .camera-island-wall {
             background: linear-gradient(135deg, #8f8b83 0%, #43403c 50%, #75716a 100%);
             box-shadow: inset 0 0 3px rgba(255, 255, 255, 0.35);
@@ -131,7 +132,7 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(251, 191, 36, 0.45);
         }
 
-        /* 背面ロゴ文字の金属テクスチャ（シャドウなし・背面ガラスに金属ロゴが埋め込まれた象嵌エンボス表現） */
+        /* 背面ロゴ文字の金属テクスチャ */
         .metal-emblem-letter {
             background-image:
                 repeating-linear-gradient(
@@ -190,8 +191,8 @@
         <div id="scroll-progress-bar" class="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-brand-accent via-cyan-400 to-purple-500 w-0"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <!-- ブランドロゴ -->
-            <a href="#" class="flex items-center space-x-2.5 group">
+            <!-- ブランドロゴ（トップページへ遷移） -->
+            <a href="aether-top.html" class="flex items-center space-x-2.5 group" title="AETHER トップページへ">
                 <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-white to-gray-400 flex items-center justify-center text-brand-dark font-bold text-lg tracking-tighter group-hover:scale-105 transition-transform">
                     Æ
                 </div>
@@ -200,6 +201,7 @@
 
             <!-- ナビゲーションリンク (PC) -->
             <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-300">
+                <a href="aether-top.html" data-i18n="navTop" class="hover:text-white transition-colors">トップ</a>
                 <a href="#hero" data-i18n="navPro" class="hover:text-white transition-colors">AETHER X Pro</a>
                 <a href="#showcase-section" data-i18n="navLineup" class="hover:text-white transition-colors">ラインナップ</a>
                 <a href="#features" data-i18n="navTech" class="hover:text-white transition-colors">テクノロジー</a>
@@ -224,13 +226,13 @@
         </div>
     </header>
 
-    <!-- 2. ヒーローセクション（全周ラウンドコーナー3Dチタニウムシャーシ＆多層3Dカメラ＆5つのフロートバッジ） -->
+    <!-- 2. ヒーローセクション -->
     <section id="hero" class="relative min-h-[115vh] pt-32 pb-24 flex flex-col justify-center items-center overflow-hidden">
-        <!-- パララックス背景層 1: アンビエントライト -->
+        <!-- パララックス背景層 1 -->
         <div data-parallax-speed="0.14" class="scrub-layer absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] bg-blue-600/20 rounded-full blur-[130px] pointer-events-none"></div>
         <div data-parallax-speed="-0.12" class="scrub-layer absolute bottom-10 right-1/4 w-[520px] h-[520px] bg-purple-600/15 rounded-full blur-[110px] pointer-events-none"></div>
 
-        <!-- パララックス背景層 2: 巨大背景タイポグラフィ -->
+        <!-- パララックス背景層 2 -->
         <div data-parallax-speed="0.32" class="scrub-layer absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-0 whitespace-nowrap">
             <span class="text-[22vw] font-black tracking-tighter text-stroke-subtle uppercase leading-none">
                 TITANIUM
@@ -248,6 +250,7 @@
                 <p id="hero-subtitle" class="text-base sm:text-xl text-gray-400 font-light max-w-2xl mx-auto mb-8 leading-relaxed" style="word-break: keep-all; overflow-wrap: anywhere;">
                     <span class="inline-block">重厚なグレード5チタニウムシャーシと</span><span class="inline-block">立体造形48MPトリプルカメラ。</span><span class="inline-block">バッジに触れて細部まで体感してください。</span>
                 </p>
+            </div>
 
             <!-- 3Dスマートフォン＆特徴アピールフロートバッジステージ -->
             <div class="relative max-w-5xl mx-auto mt-4 pt-4 pb-8">
@@ -265,7 +268,7 @@
                     </div>
                 </div>
 
-                <!-- バッジ 2 (A19 Pro チップのすぐ下に配置): A19 Neural Engine チップ -->
+                <!-- バッジ 2: A19 Neural Engine チップ -->
                 <div data-parallax-speed="-0.20" class="scrub-layer hidden md:block absolute left-2 lg:left-8 top-28 z-20">
                     <div class="animate-float-2 glass-card px-4 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 border border-emerald-400/35 hover:border-emerald-400/70 transition-colors">
                         <div class="w-10 h-10 rounded-xl bg-brand-accent/20 border border-brand-accent/30 flex items-center justify-center text-brand-accent">
@@ -344,7 +347,7 @@
                     </button>
                 </div>
 
-                <!-- バッジ 6 (48MP トリプルカメラのすぐ下に配置): PRO CAMERA SYSTEM チップ -->
+                <!-- バッジ 6: PRO CAMERA SYSTEM チップ -->
                 <div data-parallax-speed="-0.22" class="scrub-layer hidden md:block absolute right-2 lg:right-8 top-32 z-20">
                     <div class="animate-float-3 glass-card px-4 py-3.5 rounded-2xl shadow-2xl border border-cyan-400/35 hover:border-cyan-400/70 transition-colors text-left max-w-[272px]">
                         <div class="flex items-center justify-between text-[11px] font-bold text-cyan-300 tracking-wider">
@@ -370,7 +373,7 @@
                     </div>
                 </div>
 
-                <!-- モバイル用バッジ一覧＆カメラ・側面インタラクティブボタン（768px以下で表示） -->
+                <!-- モバイル用バッジ一覧＆カメラ・側面インタラクティブボタン -->
                 <div class="md:hidden flex flex-wrap justify-center gap-2 mb-6 px-2">
                     <button id="mobile-camera-flip-btn" type="button"
                         class="glass-card px-3.5 py-2 rounded-full border border-brand-accent/70 bg-brand-accent/20 text-xs font-semibold text-white flex items-center space-x-1.5 active:scale-95 transition-transform">
@@ -388,38 +391,31 @@
                     <span class="glass-card px-3 py-2 rounded-full text-[11px] text-gray-200">6.9" 120Hz OLED</span>
                 </div>
 
-                <!-- 遠近法ステージ（perspective: 750px で奥が小さく、手前が大きくなる明確な遠近感を生成） -->
+                <!-- 遠近法ステージ -->
                 <div class="perspective-stage mx-auto w-72 sm:w-80 md:w-88 aspect-[9/19]">
-                    <!-- 3D立体直方体コンテナ（途中にフラット化要素を挟まず、perspective直下で純粋に3D回転） -->
                     <div id="hero-phone-wrapper" class="w-full h-full preserve-3d cursor-pointer" title="クリックでも表裏を切り替えられます">
                         
                         <div id="hero-phone-flipper" class="w-full h-full relative preserve-3d" style="transform-origin: 50% 50% 0px;">
                             
-                            <!-- ==========================================
-                                 全周ラウンドコーナー対応 3D側面チタニウムバンド＆多層インナーコア
-                            =========================================== -->
+                            <!-- 全周ラウンドコーナー対応 3D側面チタニウムバンド＆多層インナーコア -->
                             <div id="hero-chassis-ring" class="absolute inset-0 w-full h-full preserve-3d pointer-events-none"></div>
 
-                            <!-- 隙間・透け防止用チタニウムインナーコア層（Z = -12px 〜 +12px の立体厚み充填） -->
+                            <!-- 隙間・透け防止用チタニウムインナーコア層 -->
                             <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#7a766f] via-[#4a4742] to-[#2e2c29] border border-stone-400/40 pointer-events-none" style="transform: translateZ(10px);"></div>
                             <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#8c877e] via-[#57534e] to-[#363430] border border-stone-400/40 pointer-events-none" style="transform: translateZ(5px);"></div>
                             <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#9a958c] via-[#635f59] to-[#3f3c38] border border-stone-400/40 pointer-events-none" style="transform: translateZ(0px);"></div>
                             <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#8c877e] via-[#57534e] to-[#363430] border border-stone-400/40 pointer-events-none" style="transform: translateZ(-5px);"></div>
                             <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#7a766f] via-[#4a4742] to-[#2e2c29] border border-stone-400/40 pointer-events-none" style="transform: translateZ(-10px);"></div>
 
-                            <!-- ==========================================
-                                 【表面】フロントディスプレイ側 (Z = +14px)
-                            =========================================== -->
+                            <!-- 【表面】フロントディスプレイ側 -->
                             <div class="absolute inset-0 w-full h-full backface-hidden rounded-[46px] bg-gradient-to-b from-[#3a3835] via-[#242321] to-[#141416] p-3 phone-frame border border-stone-400/50"
                                  style="transform: translateZ(14px);">
                                 
-                                <!-- ダイナミックアイランド -->
                                 <div class="absolute top-6 left-1/2 -translate-x-1/2 w-28 h-7 bg-black rounded-full z-20 flex items-center justify-between px-3">
                                     <div class="w-2.5 h-2.5 rounded-full bg-indigo-950 border border-indigo-500/30"></div>
                                     <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
                                 </div>
                                 
-                                <!-- スクリーン内部アートワーク（チップカードを分離し、純粋なディスプレイ表現に統一） -->
                                 <div class="w-full h-full rounded-[36px] overflow-hidden relative bg-black flex flex-col justify-between p-6">
                                     <div class="absolute inset-0 bg-gradient-to-br from-blue-900/60 via-black to-amber-900/40"></div>
                                     <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-gradient-to-tr from-cyan-500/40 to-purple-600/40 blur-2xl animate-pulse"></div>
@@ -429,26 +425,20 @@
                                         <h3 class="text-2xl font-semibold text-white mt-1">Super Retina<br>XDR Display</h3>
                                     </div>
 
-                                    <!-- ホームインジケーターバー -->
                                     <div class="relative z-10 flex justify-center mb-1">
                                         <div class="w-28 h-1 rounded-full bg-white/45"></div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- ==========================================
-                                 【裏面】マットチタニウム背面パネル＆立体3Dカメラモジュール (Z = -14px)
-                            =========================================== -->
+                            <!-- 【裏面】マットチタニウム背面パネル＆立体3Dカメラモジュール -->
                             <div class="absolute inset-0 w-full h-full backface-hidden rounded-[46px] bg-gradient-to-br from-[#6d6963] via-[#53504b] to-[#383633] p-5 phone-frame border-2 border-stone-400/50 flex flex-col justify-between preserve-3d"
                                  style="transform: rotateY(180deg) translateZ(14px);">
-                                <!-- マットガラスの微細な質感グラデーション -->
                                 <div class="absolute inset-0 rounded-[44px] bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.16),transparent_60%)] pointer-events-none"></div>
 
-                                <!-- 左上：立体カメラアイランド（側面壁 7px + 多層3Dレンズベゼル最大 +21px 突出） -->
                                 <div id="hero-camera-bump" class="relative w-36 h-36 sm:w-40 sm:h-40 preserve-3d transition-shadow duration-500"
                                      style="transform: translateZ(7px);">
                                     
-                                    <!-- カメラアイランド台座の側面壁（厚み 7px で背面からの段差を立体表現） -->
                                     <div class="absolute top-6 bottom-6 right-0 w-[7px] camera-island-wall"
                                          style="transform: translateX(3.5px) rotateY(90deg) translateZ(-3.5px);"></div>
                                     <div class="absolute top-6 bottom-6 left-0 w-[7px] camera-island-wall"
@@ -458,11 +448,10 @@
                                     <div class="absolute left-6 right-6 bottom-0 h-[7px] camera-island-wall"
                                          style="transform: translateY(3.5px) rotateX(90deg) translateZ(-3.5px);"></div>
 
-                                    <!-- カメラアイランド天板ガラス -->
                                     <div class="absolute inset-0 rounded-[2.1rem] bg-gradient-to-br from-[#4d4a45] via-[#34322f] to-[#232120] border border-stone-300/40 shadow-[0_14px_28px_rgba(0,0,0,0.85)] preserve-3d">
                                         <div class="absolute inset-0 rounded-[2.1rem] bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none"></div>
 
-                                        <!-- レンズ 1 (左上: 48MP メイン広角 - 4層構造で +14px 突出) -->
+                                        <!-- レンズ 1 -->
                                         <div class="absolute top-2.5 left-2.5 w-14 h-14 sm:w-15 sm:h-15 preserve-3d">
                                             <div class="absolute inset-0 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(0,0,0,0.95)]" style="transform: translateZ(2px);"></div>
                                             <div class="absolute inset-0 rounded-full lens-bezel-metal p-[3px]" style="transform: translateZ(6px);">
@@ -476,7 +465,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- レンズ 2 (左下: 48MP 超広角 - 4層構造で +14px 突出) -->
+                                        <!-- レンズ 2 -->
                                         <div class="absolute bottom-2.5 left-2.5 w-14 h-14 sm:w-15 sm:h-15 preserve-3d">
                                             <div class="absolute inset-0 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(0,0,0,0.95)]" style="transform: translateZ(2px);"></div>
                                             <div class="absolute inset-0 rounded-full lens-bezel-metal p-[3px]" style="transform: translateZ(6px);">
@@ -490,7 +479,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- レンズ 3 (右中央: 光学5倍 テトラプリズム望遠 - 4層構造で +14px 突出) -->
+                                        <!-- レンズ 3 -->
                                         <div class="absolute top-1/2 -translate-y-1/2 right-2.5 w-14 h-14 sm:w-15 sm:h-15 preserve-3d">
                                             <div class="absolute inset-0 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(0,0,0,0.95)]" style="transform: translateZ(2px);"></div>
                                             <div class="absolute inset-0 rounded-full lens-bezel-metal p-[3px]" style="transform: translateZ(6px);">
@@ -503,22 +492,17 @@
                                             </div>
                                         </div>
 
-                                        <!-- True Tone LEDフラッシュ (右上) -->
                                         <div class="absolute top-3.5 right-6 w-4 h-4 rounded-full bg-amber-100 border-2 border-stone-400 shadow-inner" style="transform: translateZ(3px);"></div>
-
-                                        <!-- LiDAR スキャナ (右下) -->
                                         <div class="absolute bottom-3.5 right-6 w-4 h-4 rounded-full bg-zinc-950 border-2 border-stone-500" style="transform: translateZ(3px);"></div>
                                     </div>
                                 </div>
 
-                                <!-- 中央：背面ロゴ（外枠は半透明ガラスリング、文字「Æ」のみ重厚な金属質感） -->
                                 <div class="my-auto flex flex-col items-center justify-center z-10">
                                     <div class="w-14 h-14 rounded-full border border-white/15 bg-white/5 flex items-center justify-center shadow-inner">
                                         <span class="text-2xl font-black tracking-tighter metal-emblem-letter select-none">Æ</span>
                                     </div>
                                 </div>
 
-                                <!-- 下部スペーサー（PRO CAMERA SYSTEMチップは3Dモデルから分離してフロートバッジ化） -->
                                 <div class="h-4"></div>
                             </div>
 
@@ -541,15 +525,11 @@
             </p>
         </div>
 
-        <!-- 各モデルが画面外から滑らかに進入するステージコンテナ -->
-        <div id="product-showcase-list" class="space-y-20 sm:space-y-40 pb-16 sm:pb-20">
-            <!-- JavaScriptで各モデルのパララックス＆オフスクリーン進入ステージを生成 -->
-        </div>
+        <div id="product-showcase-list" class="space-y-20 sm:space-y-40 pb-16 sm:pb-20"></div>
     </section>
 
-    <!-- 4. カメラ・ディスプレイ特徴紹介セクション（慣性パララックス） -->
+    <!-- 4. テクノロジー特徴紹介セクション -->
     <section id="features" class="py-28 sm:py-36 bg-brand-dark overflow-hidden relative">
-        <!-- 背景パララックステキスト -->
         <div data-parallax-speed="0.22" class="scrub-layer absolute top-20 left-0 pointer-events-none select-none opacity-40">
             <span class="text-[18vw] font-black text-stroke-subtle tracking-tighter">OPTICS</span>
         </div>
@@ -565,7 +545,6 @@
                     <div class="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
                         <div class="absolute -top-20 -left-20 w-64 h-64 bg-brand-accent/20 rounded-full blur-3xl pointer-events-none"></div>
                         <div class="relative z-10 flex flex-col items-center justify-center py-6">
-                            <!-- 48MP トリプルレンズモジュール ビジュアル -->
                             <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-[2.5rem] bg-gradient-to-br from-zinc-800 via-zinc-900 to-black border border-white/20 p-5 shadow-2xl relative flex items-center justify-center">
                                 <div class="absolute top-4 left-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
                                     <div class="w-full h-full rounded-full bg-gradient-to-br from-blue-950 via-slate-950 to-black border border-cyan-400/40 flex items-center justify-center">
@@ -623,7 +602,6 @@
                     <div class="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
                         <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
                         <div class="relative z-10 flex flex-col items-center justify-center py-6">
-                            <!-- A19 Pro チップダイ ビジュアル -->
                             <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-gradient-to-br from-zinc-800 via-neutral-900 to-black border-2 border-amber-400/40 p-6 shadow-[0_0_50px_rgba(41,151,255,0.2)] flex flex-col items-center justify-center relative">
                                 <div class="absolute inset-3 rounded-2xl border border-white/10 pointer-events-none"></div>
                                 <span class="text-[10px] font-mono tracking-widest text-amber-300/80 uppercase mb-1">AETHER SILICON</span>
@@ -683,7 +661,6 @@
                     <div class="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
                         <div class="absolute -top-20 -right-20 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
                         <div class="relative z-10 flex flex-col items-center justify-center py-6">
-                            <!-- 超薄型ベゼル & チタニウムエッジ ビジュアル -->
                             <div class="w-full max-w-sm h-48 sm:h-56 rounded-[2rem] p-2 bg-gradient-to-r from-stone-400 via-amber-200/70 to-stone-500 shadow-2xl">
                                 <div class="w-full h-full rounded-[1.6rem] bg-gradient-to-br from-blue-900 via-indigo-950 to-black p-6 flex flex-col justify-between relative overflow-hidden">
                                     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full bg-gradient-to-tr from-cyan-400/35 to-amber-400/30 blur-xl"></div>
@@ -732,7 +709,6 @@
                     <div class="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
                         <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
                         <div class="relative z-10 flex flex-col items-center justify-center py-6">
-                            <!-- 高密度バッテリー＆MagSafe 35W ビジュアル -->
                             <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-emerald-950/80 via-zinc-900 to-black border-2 border-emerald-400/45 p-6 shadow-[0_0_50px_rgba(16,185,129,0.2)] flex flex-col items-center justify-center relative">
                                 <div class="absolute inset-3 rounded-full border border-dashed border-emerald-400/35 pointer-events-none"></div>
                                 <span class="text-[10px] font-mono tracking-widest text-emerald-300 uppercase mb-1">HIGH-DENSITY CELL</span>
@@ -780,7 +756,6 @@
                     <div class="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
                         <div class="absolute -top-20 -left-20 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
                         <div class="relative z-10 flex flex-col items-center justify-center py-6">
-                            <!-- 6.9インチ ProMotion OLED パネルビジュアル -->
                             <div class="w-44 h-64 sm:w-48 sm:h-72 rounded-[2.2rem] p-2 bg-gradient-to-b from-cyan-300/60 via-stone-400 to-blue-400/60 shadow-[0_0_50px_rgba(34,211,238,0.2)]">
                                 <div class="w-full h-full rounded-[1.8rem] bg-gradient-to-br from-cyan-950 via-slate-950 to-black p-5 flex flex-col justify-between relative overflow-hidden">
                                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(34,211,238,0.35),transparent_60%)] pointer-events-none"></div>
@@ -833,7 +808,7 @@
         </div>
     </section>
 
-    <!-- 5. 仕様比較セクション（モバイルカード＆PCテーブル両対応） -->
+    <!-- 5. 仕様比較セクション -->
     <section id="specs" class="py-20 sm:py-28 bg-brand-gray border-t border-white/10 relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-12 sm:mb-16">
@@ -843,12 +818,8 @@
                 </h2>
             </div>
 
-            <!-- モバイル表示用スペックカード一覧（768px未満） -->
-            <div id="mobile-specs-cards" class="md:hidden space-y-4">
-                <!-- JavaScript (renderSpecsSection) で動的レンダリング -->
-            </div>
+            <div id="mobile-specs-cards" class="md:hidden space-y-4"></div>
 
-            <!-- PC・タブレット表示用スペック比較テーブル（768px以上） -->
             <div class="hidden md:block glass-card rounded-3xl border border-white/10 overflow-hidden shadow-2xl">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -861,9 +832,7 @@
                                 <th data-i18n="specColPrice" class="py-4 px-4 text-right whitespace-nowrap">価格（税込）</th>
                             </tr>
                         </thead>
-                        <tbody id="desktop-specs-tbody" class="divide-y divide-white/10 text-sm text-white">
-                            <!-- JavaScript (renderSpecsSection) で動的レンダリング -->
-                        </tbody>
+                        <tbody id="desktop-specs-tbody" class="divide-y divide-white/10 text-sm text-white"></tbody>
                     </table>
                 </div>
             </div>
@@ -885,9 +854,8 @@
         </div>
     </footer>
 
-    <!-- 法的情報・サポート専用ページビュー（プライバシーポリシー / 利用規約 / 配送・返品について） -->
+    <!-- 法的情報・サポート専用ページビュー -->
     <div id="legal-page-view" class="fixed inset-0 z-50 hidden bg-brand-dark overflow-y-auto">
-        <!-- 専用ページヘッダー -->
         <div class="sticky top-0 z-10 glass-nav border-b border-white/10">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <button type="button" onclick="closeLegalPage()" class="inline-flex items-center space-x-2 text-sm font-medium text-gray-300 hover:text-white transition-colors">
@@ -904,11 +872,8 @@
             </div>
         </div>
 
-        <!-- コンテンツ本文エリア -->
         <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <div id="legal-page-content" class="glass-card rounded-3xl p-6 sm:p-12 border border-white/10 shadow-2xl">
-                <!-- JSで選択されたページ内容をレンダリング -->
-            </div>
+            <div id="legal-page-content" class="glass-card rounded-3xl p-6 sm:p-12 border border-white/10 shadow-2xl"></div>
 
             <div class="mt-10 text-center">
                 <button type="button" data-i18n="legalBackBottom" onclick="closeLegalPage()" class="px-8 py-3.5 rounded-full bg-white text-brand-dark font-semibold text-sm hover:bg-gray-200 transition-colors">
@@ -918,7 +883,7 @@
         </main>
     </div>
 
-    <!-- トースト通知 (カート追加時) -->
+    <!-- トースト通知 -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-white text-brand-dark px-6 py-3 rounded-full shadow-2xl font-medium text-sm flex items-center space-x-2 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
         <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
@@ -926,7 +891,7 @@
         <span id="toast-message">カートに追加しました</span>
     </div>
 
-    <!-- ページ最上部へ戻るフローティングボタン -->
+    <!-- ページ最上部へ戻るフローティングボタン（ホバーラベル付き） -->
     <button id="scroll-to-top-btn" type="button" onclick="scrollToTop()" aria-label="ページの一番上に戻る"
         class="group fixed bottom-6 right-5 sm:right-8 z-40 w-12 h-12 rounded-full glass-card border border-white/20 hover:border-brand-accent/70 bg-brand-gray/85 hover:bg-brand-accent text-white shadow-2xl flex items-center justify-center opacity-0 translate-y-6 pointer-events-none transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none">
         <span data-i18n="scrollTopLabel"
@@ -938,10 +903,9 @@
         </svg>
     </button>
 
-    <!-- ショッピングカート ドロワー (サイドパネル) -->
+    <!-- ショッピングカート ドロワー -->
     <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
     <aside id="cart-drawer" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-brand-gray border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
-        <!-- カートヘッダー -->
         <div class="p-6 border-b border-white/10 flex items-center justify-between">
             <h3 data-i18n="cartTitle" class="text-lg font-bold">ショッピングバッグ</h3>
             <button id="cart-close-btn" class="p-2 rounded-full hover:bg-white/10 transition-colors" aria-label="閉じる">
@@ -951,12 +915,8 @@
             </button>
         </div>
 
-        <!-- カート内アイテムリスト -->
-        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
-            <!-- JSでカート内商品をレンダリング -->
-        </div>
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
 
-        <!-- カートフッター（合計＆購入ボタン） -->
         <div id="cart-footer" class="p-6 border-t border-white/10 bg-brand-dark/50 space-y-4">
             <div class="flex justify-between items-center text-sm text-gray-400">
                 <span data-i18n="cartShippingLabel">配送料</span>
@@ -996,7 +956,6 @@
 
     <!-- JavaScript ロジック -->
     <script>
-        // 多言語辞書（日本語 / 英語）
         let currentLang = 'ja';
         let activeLegalKey = 'privacy';
 
@@ -1005,6 +964,7 @@
                 pageTitle: 'AETHER | 次世代フラッグシップスマートフォン',
                 demoBannerMobile: '※ このサイトはポートフォリオ・デモ用のダミーサイトです。',
                 demoBanner: '※ このサイトはポートフォリオ・デモ用のダミーサイトです。実在の製品・サービスではなく、実際の購入や決済は行われません。',
+                navTop: 'トップ',
                 navPro: 'AETHER X Pro',
                 navLineup: 'ラインナップ',
                 navTech: 'テクノロジー',
@@ -1094,6 +1054,7 @@
                 pageTitle: 'AETHER | Next-Generation Flagship Smartphone',
                 demoBannerMobile: '* Note: This is a portfolio demo site.',
                 demoBanner: '* Note: This is a portfolio demo site. Products and services are fictional, and no real purchases or payments are processed.',
+                navTop: 'Home',
                 navPro: 'AETHER X Pro',
                 navLineup: 'Lineup',
                 navTech: 'Technology',
@@ -1181,7 +1142,6 @@
             }
         };
 
-        // 1. 商品データ定義（日英両対応・左右交互に画面外から滑らかに進入）
         const products = [
             {
                 id: 'aether-x-pro-max',
@@ -1306,7 +1266,6 @@
             }
         ];
 
-        // 選択中のカラー状態とカート配列・マウス視差状態
         const selectedColorIndex = {};
         products.forEach(p => selectedColorIndex[p.id] = 0);
         let cart = [];
@@ -1318,8 +1277,7 @@
             targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
         });
 
-        // ヒーロー3Dスマホのフリップ＆サイドビュー状態（0度 = 表面, 58度 = 側面チタニウム表示, 180度 = 背面カメラ側）
-        let heroViewMode = 'front'; // 'front' | 'back' | 'side'
+        let heroViewMode = 'front';
         let targetFlipAngleY = 0;
         let smoothFlipAngleY = 0;
         let targetSideTiltX = 0;
@@ -1336,7 +1294,6 @@
                 targetSideTiltX = 0;
                 targetSideTiltZ = 0;
             } else if (mode === 'side') {
-                // 純粋なY軸回転により、奥へ回る上辺は下へ・下辺は上へ単一の消失点に向かって収束
                 targetFlipAngleY = 58;
                 targetSideTiltX = 0;
                 targetSideTiltZ = 0;
@@ -1351,9 +1308,6 @@
             }
         }
 
-        // ==========================================
-        // 全周ラウンドコーナー（四隅のアール曲線＋上下左右の直線）3D側面シャーシ構築エンジン
-        // ==========================================
         let chassisSegmentsData = [];
 
         function buildHeroChassisRing() {
@@ -1367,21 +1321,17 @@
             container.innerHTML = '';
             chassisSegmentsData = [];
 
-            const depth = 28.4; // 厚み 28.4px（前後パネルとわずかに重ねて継ぎ目ゼロに）
-            const R = 46;       // フロント・背面パネルの border-radius: 46px に完全一致
-            const cornerSteps = 22; // 四隅それぞれのカーブ分割数を増やし、斜め角度でも滑らかに描画
-
-            // 外周パス上のサンプリング点（時計回り）を収集
+            const depth = 28.4;
+            const R = 46;
+            const cornerSteps = 22;
             const points = [];
 
-            // 1. 上辺（左アール終端 -> 右アール始端）
             const topSteps = 12;
             for (let i = 0; i < topSteps; i++) {
                 const t = i / topSteps;
                 points.push({ x: R + t * (W - 2 * R), y: 0, nx: 0, ny: -1 });
             }
 
-            // 2. 右上コーナー（-90度 -> 0度）
             for (let i = 0; i < cornerSteps; i++) {
                 const a = -Math.PI / 2 + (i / cornerSteps) * (Math.PI / 2);
                 points.push({
@@ -1392,14 +1342,12 @@
                 });
             }
 
-            // 3. 右辺（右上アール終端 -> 右下アール始端）
             const sideSteps = 20;
             for (let i = 0; i < sideSteps; i++) {
                 const t = i / sideSteps;
                 points.push({ x: W, y: R + t * (H - 2 * R), nx: 1, ny: 0 });
             }
 
-            // 4. 右下コーナー（0度 -> 90度）
             for (let i = 0; i < cornerSteps; i++) {
                 const a = (i / cornerSteps) * (Math.PI / 2);
                 points.push({
@@ -1410,13 +1358,11 @@
                 });
             }
 
-            // 5. 下辺（右下アール終端 -> 左下アール始端）
             for (let i = 0; i < topSteps; i++) {
                 const t = i / topSteps;
                 points.push({ x: (W - R) - t * (W - 2 * R), y: H, nx: 0, ny: 1 });
             }
 
-            // 6. 左下コーナー（90度 -> 180度）
             for (let i = 0; i < cornerSteps; i++) {
                 const a = Math.PI / 2 + (i / cornerSteps) * (Math.PI / 2);
                 points.push({
@@ -1427,13 +1373,11 @@
                 });
             }
 
-            // 7. 左辺（左下アール終端 -> 左上アール始端）
             for (let i = 0; i < sideSteps; i++) {
                 const t = i / sideSteps;
                 points.push({ x: 0, y: (H - R) - t * (H - 2 * R), nx: -1, ny: 0 });
             }
 
-            // 8. 左上コーナー（180度 -> 270度）
             for (let i = 0; i < cornerSteps; i++) {
                 const a = Math.PI + (i / cornerSteps) * (Math.PI / 2);
                 points.push({
@@ -1444,7 +1388,6 @@
                 });
             }
 
-            // 各連続2点間に3D側面セグメント（十分な重なり幅で角度変化時の描画抜けを完全に防止）を生成
             const total = points.length;
             for (let i = 0; i < total; i++) {
                 const p1 = points[i];
@@ -1457,7 +1400,6 @@
                 const segLen = Math.hypot(dx, dy) + 2.4;
                 const tangentDeg = Math.atan2(dy, dx) * (180 / Math.PI);
 
-                // 外向き法線ベクトル
                 const normAngle = Math.atan2(dy, dx) - Math.PI / 2;
                 const nx = Math.cos(normAngle);
                 const ny = Math.sin(normAngle);
@@ -1468,16 +1410,12 @@
                 seg.style.height = `${depth}px`;
                 seg.style.left = `${(mx - segLen / 2).toFixed(2)}px`;
                 seg.style.top = `${(my - depth / 2).toFixed(2)}px`;
-                // 外向き法線方向にわずかにオフセットしてZファイティング（チラつき・消失）を防止
                 seg.style.transform = `translate3d(${(nx * 0.35).toFixed(2)}px, ${(ny * 0.35).toFixed(2)}px, 0px) rotateZ(${tangentDeg.toFixed(2)}deg) rotateX(90deg)`;
 
                 container.appendChild(seg);
                 chassisSegmentsData.push({ el: seg, nx, ny });
             }
 
-            // ==========================================
-            // 側面のハードウェアディテール（上下・左右のパーツを立体配置）
-            // ==========================================
             const addHardwareDetail = (html, transformStr, width, height, left, top) => {
                 const wrapper = document.createElement('div');
                 wrapper.className = 'absolute flex items-center justify-center preserve-3d';
@@ -1492,7 +1430,6 @@
                 container.appendChild(wrapper);
             };
 
-            // 1. 上面パーツ（受話スピーカーグリル & アンテナスリット）
             addHardwareDetail(
                 `<div class="w-full h-full flex items-center justify-between px-4">
                     <div class="w-[3px] h-full bg-zinc-900/80"></div>
@@ -1503,7 +1440,6 @@
                 W - 2 * R, depth, R, -depth / 2
             );
 
-            // 2. 下面パーツ（USB-C ポート & 左右スピーカーホール & アンテナスリット）
             addHardwareDetail(
                 `<div class="w-full h-full flex items-center justify-between px-4">
                     <div class="w-[3px] h-full bg-zinc-900/80"></div>
@@ -1528,7 +1464,6 @@
                 W - 2 * R, depth, R, H - depth / 2
             );
 
-            // 3. 右側面パーツ（電源ボタン & カメラコントロールボタン & アンテナスリット）
             addHardwareDetail(
                 `<div class="w-full h-full flex flex-col justify-between py-6 items-center">
                     <div class="w-full h-[3px] bg-zinc-900/80"></div>
@@ -1540,7 +1475,6 @@
                 depth, H - 2 * R, W - depth / 2, R
             );
 
-            // 4. 左側面パーツ（アクションボタン & 音量ボタン上下 & アンテナスリット）
             addHardwareDetail(
                 `<div class="w-full h-full flex flex-col justify-start pt-6 items-center space-y-4">
                     <div class="w-full h-[3px] bg-zinc-900/80 mb-2"></div>
@@ -1553,7 +1487,6 @@
             );
         }
 
-        // 2. 商品ショーケースの描画関数（モバイルで端末画像とカラーボタンが1画面に収まる最適化配置）
         function renderProducts() {
             const t = i18n[currentLang];
             const container = document.getElementById('product-showcase-list');
@@ -1566,7 +1499,6 @@
                 return `
                 <div class="product-stage relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-16" data-direction="${product.entryDirection}">
                     
-                    <!-- パララックス背景層: 巨大モデル名アウトライン -->
                     <div class="stage-bg-word scrub-layer absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-0 whitespace-nowrap">
                         <span class="text-[18vw] lg:text-[14rem] font-black tracking-tighter text-stroke-subtle uppercase">
                             ${product.bgWord}
@@ -1575,29 +1507,23 @@
 
                     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-16 items-center">
                         
-                        <!-- スマートフォン本体ビジュアル層 -->
                         <div class="lg:col-span-6 ${isLeft ? 'lg:order-1' : 'lg:order-2'} flex justify-center">
                             <div class="stage-phone scrub-layer relative w-full max-w-md flex flex-col items-center">
-                                <!-- 背面のアンビエントグロー -->
                                 <div class="absolute inset-0 bg-gradient-to-tr ${product.accentGlow} rounded-full blur-3xl scale-90 pointer-events-none"></div>
                                 
-                                <!-- 大型スマートフォンハードウェアモックアップ -->
                                 <div id="phone-body-${product.id}" 
                                      class="relative w-[184px] h-[336px] sm:w-64 sm:h-auto sm:aspect-[9/19] rounded-[2.2rem] sm:rounded-[2.8rem] p-2 sm:p-2.5 phone-frame flex flex-col justify-between z-10"
                                      style="background-color: ${currentColor.hex};">
                                     
-                                    <!-- サイドボタン装飾 -->
                                     <div class="absolute -left-1 top-16 sm:top-24 w-1 h-6 sm:h-8 bg-white/30 rounded-l"></div>
                                     <div class="absolute -left-1 top-24 sm:top-36 w-1 h-9 sm:h-12 bg-white/30 rounded-l"></div>
                                     <div class="absolute -right-1 top-20 sm:top-32 w-1 h-11 sm:h-16 bg-white/30 rounded-r"></div>
 
-                                    <!-- ダイナミックアイランド -->
                                     <div class="absolute top-3.5 sm:top-5 left-1/2 -translate-x-1/2 w-18 sm:w-24 h-4.5 sm:h-6 bg-black rounded-full z-20 flex items-center justify-between px-2 sm:px-2.5">
                                         <div class="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-indigo-900"></div>
                                         <div class="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-emerald-400"></div>
                                     </div>
 
-                                    <!-- OLEDスクリーン -->
                                     <div id="phone-screen-${product.id}" class="w-full h-full rounded-[1.8rem] sm:rounded-[2.2rem] bg-gradient-to-br ${currentColor.screenGrad} p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden">
                                         <div class="absolute -top-20 -right-20 w-56 h-56 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
                                         
@@ -1624,11 +1550,8 @@
                             </div>
                         </div>
 
-                        <!-- 商品情報＆購入カード層 -->
                         <div class="lg:col-span-6 ${isLeft ? 'lg:order-2' : 'lg:order-1'}">
                             <div class="stage-info scrub-layer glass-card rounded-3xl p-5 sm:p-10 shadow-2xl">
-                                
-                                <!-- カラー選択スウォッチ -->
                                 <div class="flex flex-col">
                                     <div class="order-1 lg:order-4 mb-5 lg:mb-8 p-3.5 sm:p-4 rounded-2xl bg-black/50 border border-white/10">
                                         <div class="flex items-center justify-between mb-2.5">
@@ -1649,7 +1572,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- モデル名・キャッチコピー・説明 -->
                                     <div class="order-2 lg:order-1">
                                         <span class="inline-block px-3 py-1 rounded-full bg-brand-accent/15 text-brand-accent text-xs font-bold tracking-wider uppercase mb-3">
                                             ${product.badge}
@@ -1660,7 +1582,6 @@
 
                                     <p class="order-3 lg:order-2 text-xs sm:text-sm text-gray-400 leading-relaxed mb-5 sm:mb-6">${product.description[currentLang]}</p>
 
-                                    <!-- スペックピル -->
                                     <div class="order-4 lg:order-3 flex flex-wrap gap-2 mb-6 sm:mb-8">
                                         ${product.specs[currentLang].map(spec => `
                                             <span class="text-[11px] sm:text-xs font-mono bg-white/5 border border-white/10 text-gray-300 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg">
@@ -1669,7 +1590,6 @@
                                         `).join('')}
                                     </div>
 
-                                    <!-- 価格とカート追加アクション -->
                                     <div class="order-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10">
                                         <div>
                                             <span class="text-xs text-gray-400 block">${t.priceLabel}</span>
@@ -1683,7 +1603,6 @@
                                         </button>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
 
@@ -1693,7 +1612,6 @@
             }).join('');
         }
 
-        // スペック一覧（モバイルカード＆PCテーブル）の描画関数
         function renderSpecsSection() {
             const t = i18n[currentLang];
             const mobileContainer = document.getElementById('mobile-specs-cards');
@@ -1746,7 +1664,6 @@
             }
         }
 
-        // カラー切り替え処理（バウンスパルス演出付き）
         function selectColor(productId, colorIdx) {
             selectedColorIndex[productId] = colorIdx;
             const product = products.find(p => p.id === productId);
@@ -1761,7 +1678,6 @@
                 screenEl.className = `w-full h-full rounded-[1.8rem] sm:rounded-[2.2rem] bg-gradient-to-br ${color.screenGrad} p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden`;
                 labelEl.textContent = color.name[currentLang];
 
-                // 色が変わったことを視覚的に伝えるバウンスパルスアニメーション
                 bodyEl.classList.remove('phone-color-pulse');
                 void bodyEl.offsetWidth;
                 bodyEl.classList.add('phone-color-pulse');
@@ -1780,17 +1696,14 @@
             }
         }
 
-        // 滑らかな減速イージング関数
         function easeOutCubic(t) {
             return 1 - Math.pow(1 - t, 3);
         }
 
-        // 線形補間（Lerp）関数
         function lerp(start, end, factor) {
             return start + (end - start) * factor;
         }
 
-        // 3. 慣性パララックス＆PC/モバイル自動切替アニメーションエンジン
         let stageStates = [];
 
         function syncParallaxStageStates() {
@@ -1821,12 +1734,12 @@
                 textProgress: 0,
                 centerOffset: 0
             }));
+
             function updateAnimations(now) {
                 const timeSec = (now || performance.now()) * 0.001;
                 const targetScrollY = window.scrollY;
                 smoothScrollY = lerp(smoothScrollY, targetScrollY, LERP_FACTOR);
 
-                // マウス座標と3Dフリップ・サイド回転角度の慣性補間
                 smoothMouseX = lerp(smoothMouseX, targetMouseX, 0.08);
                 smoothMouseY = lerp(smoothMouseY, targetMouseY, 0.08);
                 smoothFlipAngleY = lerp(smoothFlipAngleY, targetFlipAngleY, 0.09);
@@ -1838,13 +1751,11 @@
                 const isMobile = winW <= 768;
                 const docH = document.documentElement.scrollHeight - winH;
 
-                // 1. ヘッダーのスクロール進行度バー
                 if (progressBar && docH > 0) {
                     const scrollPercent = Math.min(100, Math.max(0, (smoothScrollY / docH) * 100));
                     progressBar.style.width = `${scrollPercent}%`;
                 }
 
-                // 1.5 トップへ戻るボタンの表示・非表示制御
                 const scrollTopBtn = document.getElementById('scroll-to-top-btn');
                 if (scrollTopBtn) {
                     if (targetScrollY > 420) {
@@ -1856,7 +1767,6 @@
                     }
                 }
 
-                // 2. 汎用パララックス層
                 const scrollDelta = targetScrollY - smoothScrollY;
                 const parallaxMultiplier = isMobile ? 0.45 : 1.0;
                 parallaxLayers.forEach(el => {
@@ -1868,16 +1778,13 @@
                     }
                 });
 
-                // 3. ヒーローセクション大型スマートフォン（3D空間をフラット化しないよう、外側の2D変形を排除）
                 if (heroPhone) {
                     const translateY = smoothScrollY * (isMobile ? -0.10 : -0.16);
                     heroPhone.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
                 }
 
-                // ヒーロースマホのフリップ＆サイドビュー回転適用（奥側が小さく・手前側が大きくなる正しい透視投影）
                 if (heroFlipper) {
                     const isFrontRest = heroViewMode === 'front' && Math.abs(smoothFlipAngleY) < 2.0;
-                    // ゆるやかな常時微動（側面フレームの存在感が自然に見えるゆったりした角度変化）
                     const gentleIdleY = isFrontRest ? Math.sin(timeSec * 0.9) * 11 : Math.sin(timeSec * 0.9) * 3;
                     const gentleIdleX = isFrontRest ? Math.cos(timeSec * 0.7) * 3.5 : Math.cos(timeSec * 0.7) * 1.5;
 
@@ -1894,7 +1801,6 @@
                     const cosVal = Math.cos(rad);
                     for (let i = 0; i < chassisSegmentsData.length; i++) {
                         const seg = chassisSegmentsData[i];
-                        // 回転後の法線X成分とY成分から光源との内積を計算し、側面が常に立体的に輝くよう陰影を更新
                         const worldNx = seg.nx * cosVal + sinVal * 0.45;
                         const worldNy = -seg.ny * 0.55;
                         const brightness = 0.88 + (worldNx * 0.30 + worldNy * 0.22);
@@ -1902,7 +1808,6 @@
                     }
                 }
 
-                // 4. 各スマートフォンモデルショーケース（PC vs モバイル専用ロジック）
                 const productStages = document.querySelectorAll('.product-stage');
                 if (stageStates.length !== productStages.length) {
                     syncParallaxStageStates();
@@ -2001,7 +1906,6 @@
                     }
                 });
 
-                // 5. 特徴セクションのパララックス＆進入アニメーション
                 featureRows.forEach((row, index) => {
                     const dir = row.getAttribute('data-direction') === 'left' ? -1 : 1;
                     const media = row.querySelector('.scrub-media');
@@ -2077,9 +1981,7 @@
             requestAnimationFrame(updateAnimations);
         }
 
-        // 4. ショッピングカート機能
         function addSelectedToCart(productId) {
-            const product = products.find(p => p.id === productId);
             const colorIdx = selectedColorIndex[productId];
             addToCart(productId, colorIdx);
         }
@@ -2189,8 +2091,8 @@
                 </div>
             `).join('');
         }
-        // 5. フッターリンク用 法的情報・サポートページ遷移エンジン（日英両対応）
-        var legalPagesData = window.legalPagesData || {
+
+        const legalPagesData = {
             privacy: {
                 ja: {
                     badge: 'PRIVACY POLICY',
@@ -2336,7 +2238,7 @@
                 }
             }
         };
-        window.legalPagesData = legalPagesData;
+
         function renderLegalContent(pageKey) {
             activeLegalKey = pageKey;
             const entry = legalPagesData[pageKey] || legalPagesData.privacy;
@@ -2361,7 +2263,6 @@
                 </div>
             `;
 
-            // タブのラベルおよびアクティブ状態更新
             const tabLabels = {
                 privacy: t.legalTabPrivacy,
                 terms: t.legalTabTerms,
@@ -2379,7 +2280,6 @@
             });
         }
 
-        // 言語切り替え関数（JP / EN）
         function setLanguage(lang) {
             if (!i18n[lang]) return;
             currentLang = lang;
@@ -2388,7 +2288,6 @@
             document.documentElement.lang = lang;
             document.title = t.pageTitle;
 
-            // 切替ボタンのスタイル更新
             const btnJa = document.getElementById('lang-btn-ja');
             const btnEn = document.getElementById('lang-btn-en');
             if (btnJa && btnEn) {
@@ -2400,7 +2299,6 @@
                     : 'px-2.5 py-1 rounded-full text-gray-400 hover:text-white transition-colors';
             }
 
-            // 注意バナー・HTML見出し更新
             const bannerMobileEl = document.getElementById('demo-banner-mobile');
             if (bannerMobileEl) bannerMobileEl.textContent = t.demoBannerMobile;
 
@@ -2416,7 +2314,6 @@
             const lineupSubEl = document.getElementById('lineup-subcopy');
             if (lineupSubEl) lineupSubEl.innerHTML = t.lineupSubcopyHtml;
 
-            // data-i18n 属性を持つ全テキスト一括更新
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (typeof t[key] === 'string') {
@@ -2424,7 +2321,6 @@
                 }
             });
 
-            // 動的セクション（商品カード・スペック表・カート・法的情報モーダル）を再描画
             renderProducts();
             syncParallaxStageStates();
             renderSpecsSection();
@@ -2455,7 +2351,6 @@
         document.getElementById('cart-close-btn').addEventListener('click', closeCart);
         cartOverlay.addEventListener('click', closeCart);
 
-        // トースト表示制御
         let toastTimeout;
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -2468,7 +2363,6 @@
             }, 2500);
         }
 
-        // ページ最上部へスムーズスクロール
         function scrollToTop() {
             window.scrollTo({
                 top: 0,
@@ -2476,7 +2370,6 @@
             });
         }
 
-        // 購入完了モーダル制御
         function openCheckoutModal() {
             closeCart();
             const modal = document.getElementById('checkout-modal');
@@ -2508,9 +2401,7 @@
                 } else {
                     window.location.hash = pageKey;
                 }
-            } catch (e) {
-                // サンドボックス環境等でのHistory API制限を安全に無視
-            }
+            } catch (e) {}
         }
 
         function switchLegalTab(pageKey) {
@@ -2524,9 +2415,7 @@
                 } else {
                     window.location.hash = pageKey;
                 }
-            } catch (e) {
-                // サンドボックス環境等でのHistory API制限を安全に無視
-            }
+            } catch (e) {}
         }
 
         function closeLegalPage() {
@@ -2542,12 +2431,9 @@
                 } else if (window.location.hash) {
                     window.location.hash = '';
                 }
-            } catch (e) {
-                // サンドボックス環境等でのHistory API制限を安全に無視
-            }
+            } catch (e) {}
         }
 
-        // ブラウザの戻る・進むボタンやURLハッシュ直接アクセスにも対応
         function handleHashOrHistoryChange() {
             const hash = window.location.hash.replace('#', '');
             const pageView = document.getElementById('legal-page-view');
@@ -2566,9 +2452,7 @@
         window.addEventListener('popstate', handleHashOrHistoryChange);
         window.addEventListener('hashchange', handleHashOrHistoryChange);
 
-        // 初期化実行
         window.addEventListener('DOMContentLoaded', () => {
-            // 背景透過PNGファビコンをCanvasで生成して<link rel="icon">に適用
             (function applyTransparentPngFavicon() {
                 const size = 256;
                 const canvas = document.createElement('canvas');
@@ -2579,7 +2463,6 @@
 
                 ctx.clearRect(0, 0, size, size);
 
-                // メタリックシルバーの円形ベース（外側は完全透過）
                 const grad = ctx.createLinearGradient(0, 0, size, size);
                 grad.addColorStop(0, '#f4f4f6');
                 grad.addColorStop(0.5, '#b4b4bc');
@@ -2594,7 +2477,6 @@
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
                 ctx.stroke();
 
-                // 中央の「Æ」モノグラム
                 ctx.fillStyle = '#0a0a0c';
                 ctx.font = `900 ${Math.round(size * 0.44)}px Inter, Arial, sans-serif`;
                 ctx.textAlign = 'center';
@@ -2611,16 +2493,13 @@
             setLanguage('ja');
             initSmoothParallaxEngine();
 
-            // 初期URLハッシュに法的ページが指定されている場合は自動で開く
             const initialHash = window.location.hash.replace('#', '');
             if (legalPagesData[initialHash]) {
                 openLegalPage(null, initialHash);
             }
 
-            // 画面リサイズ時に全周3Dシャーシ寸法を再計算
             window.addEventListener('resize', buildHeroChassisRing);
 
-            // 48MP カメラバッジ・グレード5 チタニウムバッジのホバー＆タップ・本体クリックイベント登録
             const cameraBadge = document.getElementById('camera-flip-badge');
             const mobileCameraBtn = document.getElementById('mobile-camera-flip-btn');
             const titaniumBadge = document.getElementById('titanium-side-badge');
