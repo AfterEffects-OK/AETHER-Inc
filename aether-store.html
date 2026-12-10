@@ -344,13 +344,13 @@
                 </div>
 
                 <!-- Three.js 本格3Dスマートフォンステージ（サブタイトル・余白より最前面 z-50） -->
-                <div class="mx-auto w-72 sm:w-80 md:w-96 h-[480px] sm:h-[540px] md:h-[580px] relative z-50 flex flex-col items-center justify-center pointer-events-none">
-                    <div id="hero-phone-wrapper" class="w-full h-full relative z-50 pointer-events-auto cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
-                        <div id="hero-three-container" class="w-full h-full relative z-50"></div>
-                    </div>
-                    <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide relative z-10 pointer-events-auto">
-                        ドラッグで自由回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット
-                    </p>
+                <div class="mx-auto w-full max-w-5xl h-[480px] sm:h-[540px] md:h-[580px] relative z-30 flex flex-col items-center justify-center pointer-events-none">
+                  <div id="hero-phone-wrapper" class="w-full h-full relative pointer-events-auto cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
+                    <div id="hero-three-container" class="w-full h-full relative"></div>
+                  </div>
+                  <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide relative z-40 pointer-events-auto">
+                    ドラッグで自由回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット
+                  </p>
                 </div>
             </div>
         </div>
@@ -1580,8 +1580,8 @@
                 } else {
                     const dx = ((e.clientX - moveStartPointer.x) / Math.max(renderer.domElement.clientWidth, 1)) * 4.5;
                     const dy = -((e.clientY - moveStartPointer.y) / Math.max(renderer.domElement.clientHeight, 1)) * 4.5;
-                    dragMoveOffset.x = Math.min(3.2, Math.max(-3.2, moveStartOffset.x + dx));
-                    dragMoveOffset.y = Math.min(2.6, Math.max(-2.6, moveStartOffset.y + dy));
+                    dragMoveOffset.x = Math.min(5.5, Math.max(-5.5, moveStartOffset.x + deltaX));
+                    dragMoveOffset.y = Math.min(2.8, Math.max(-2.8, moveStartOffset.y + dy));
                 }
             });
 
