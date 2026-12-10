@@ -344,7 +344,7 @@
                 </div>
     
                 <!-- Three.js 本格3Dスマートフォンステージ -->
-                <div class="mx-auto w-full max-w-7xl h-[560px] sm:h-[640px] md:h-[700px] relative z-20 flex flex-col items-center justify-center pointer-events-none">
+                <div class="mx-auto w-full max-w-7xl h-[580px] sm:h-[680px] md:h-[760px] relative z-20 flex flex-col items-center justify-center pointer-events-none">
                     <div id="hero-phone-wrapper" class="w-full h-full relative pointer-events-auto cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
                         <div id="hero-three-container" class="w-full h-full relative"></div>
                     </div>
@@ -1575,8 +1575,8 @@
                 if (updateWorldPointFromPointer(e, currentWorldPoint)) {
                     const deltaX = currentWorldPoint.x - dragStartWorldPoint.x;
                     const deltaY = currentWorldPoint.y - dragStartWorldPoint.y;
-                    dragMoveOffset.x = Math.min(3.2, Math.max(-3.2, moveStartOffset.x + deltaX));
-                    dragMoveOffset.y = Math.min(2.6, Math.max(-2.6, moveStartOffset.y + deltaY));
+                    dragMoveOffset.x = Math.min(4.8, Math.max(-4.8, moveStartOffset.x + deltaX));
+                    dragMoveOffset.y = Math.min(3.8, Math.max(-3.8, moveStartOffset.y + deltaY));
                 } else {
                     const dx = ((e.clientX - moveStartPointer.x) / Math.max(renderer.domElement.clientWidth, 1)) * 4.5;
                     const dy = -((e.clientY - moveStartPointer.y) / Math.max(renderer.domElement.clientHeight, 1)) * 4.5;
