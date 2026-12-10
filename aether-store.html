@@ -908,15 +908,15 @@
               ior: 1.65
             });
 
-            // 本体チタニウムフレーム
-            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 6, 0.28);
+            // 本体チタニウムフレーム（角丸半径を 0.28 → 0.44 に拡大）
+            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 8, 0.44);
             const bodyMesh = new THREE.Mesh(bodyGeo, titaniumFrameMat);
             bodyMesh.castShadow = true;
             bodyMesh.receiveShadow = true;
             phoneGroup.add(bodyMesh);
-
-            // 背面ガラスパネル
-            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 6, 0.25);
+    
+            // 背面ガラスパネル（角丸半径を 0.25 → 0.40 に拡大）
+            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 8, 0.40);
             const backMesh = new THREE.Mesh(backGeo, backGlassMat);
             backMesh.position.z = -0.118;
             phoneGroup.add(backMesh);
@@ -1055,14 +1055,14 @@
                 screenTexture.needsUpdate = true;
             };
 
-            const screenGeo = new RoundedBoxGeometry(1.98, 4.2, 0.015, 6, 0.24);
+            const screenGeo = new RoundedBoxGeometry(1.98, 4.2, 0.015, 8, 0.38);
             const screenMat = new THREE.MeshStandardMaterial({
-                map: screenTexture,
-                roughness: 0.16,
-                metalness: 0.05,
-                emissive: 0xffffff,
-                emissiveMap: screenTexture,
-                emissiveIntensity: 0.45
+              map: screenTexture,
+              roughness: 0.16,
+              metalness: 0.05,
+              emissive: 0xffffff,
+              emissiveMap: screenTexture,
+              emissiveIntensity: 0.45
             });
             const screenMesh = new THREE.Mesh(screenGeo, screenMat);
             screenMesh.position.z = 0.118;
