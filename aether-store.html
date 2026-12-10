@@ -990,65 +990,89 @@
             bodyMesh.receiveShadow = true;
             phoneGroup.add(bodyMesh);
 
-            // 底面 USB-C 充電ポート＆スピーカーグリル
+            // 底面 USB-C 充電ポート＆スピーカーグリル（底面最下端 y = -2.17 に合わせて配置）
             const portGroup = new THREE.Group();
-            portGroup.position.set(0, -2.13, 0);
+            portGroup.position.set(0, -2.172, 0);
             phoneGroup.add(portGroup);
 
             const portCollarMat = new THREE.MeshStandardMaterial({
-                color: 0xc9c4ba,
+                color: 0xd6d1c7,
                 metalness: 0.92,
-                roughness: 0.2
+                roughness: 0.18
             });
-            const portRecessMat = new THREE.MeshStandardMaterial({
-                color: 0x070709,
-                metalness: 0.3,
-                roughness: 0.85
+            const portRecessMat = new THREE.MeshBasicMaterial({
+                color: 0x050507
             });
             const portTongueMat = new THREE.MeshStandardMaterial({
-                color: 0x1c1d21,
-                metalness: 0.65,
-                roughness: 0.35
+                color: 0x3f3f46,
+                metalness: 0.7,
+                roughness: 0.3
             });
             const pinGoldMat = new THREE.MeshStandardMaterial({
-                color: 0xeab308,
+                color: 0xfacc15,
+                emissive: 0xca8a04,
+                emissiveIntensity: 0.35,
                 metalness: 0.95,
-                roughness: 0.22
+                roughness: 0.2
             });
 
-            // 1. ポート外周の金属ベゼルリング（角丸ピル型）
-            const usbOuterGeo = new RoundedBoxGeometry(0.46, 0.03, 0.145, 4, 0.012);
-            const usbOuterMesh = new THREE.Mesh(usbOuterGeo, portCollarMat);
-            usbOuterMesh.position.set(0, -0.004, 0);
+            // 1. ポート外周の金属ベゼルリング（2D角丸長方形を押し出して底面に密着）
+            const usbRingShape = createRoundedRectShape(0.48, 0.15, 0.072);
+            const usbRingGeo = new THREE.ExtrudeGeometry(usbRingShape, {
+                depth: 0.014,
+                bevelEnabled: true,
+                bevelSegments: 4,
+                steps: 1,
+                bevelSize: 0.006,
+                bevelThickness: 0.004,
+                curveSegments: 24
+            });
+            usbRingGeo.rotateX(Math.PI / 2);
+            const usbOuterMesh = new THREE.Mesh(usbRingGeo, portCollarMat);
+            usbOuterMesh.position.set(0, 0.004, 0);
             portGroup.add(usbOuterMesh);
 
-            // 2. 差し込み口の暗い窪み
-            const usbCavityGeo = new RoundedBoxGeometry(0.40, 0.034, 0.105, 4, 0.01);
-            const usbCavityMesh = new THREE.Mesh(usbCavityGeo, portRecessMat);
-            usbCavityMesh.position.set(0, -0.008, 0);
+            // 2. 差し込み口の暗い窪み（ベゼルよりわずかに下へ出して確実に視認させる）
+            const usbHoleShape = createRoundedRectShape(0.41, 0.105, 0.05);
+            const usbHoleGeo = new THREE.ExtrudeGeometry(usbHoleShape, {
+                depth: 0.012,
+                bevelEnabled: false,
+                curveSegments: 24
+            });
+            usbHoleGeo.rotateX(Math.PI / 2);
+            const usbCavityMesh = new THREE.Mesh(usbHoleGeo, portRecessMat);
+            usbCavityMesh.position.set(0, -0.001, 0);
             portGroup.add(usbCavityMesh);
 
             // 3. 中央のフラットプレート（USB-C内部端子舌片）
-            const usbTongueGeo = new RoundedBoxGeometry(0.22, 0.024, 0.028, 3, 0.006);
+            const usbTongueGeo = new THREE.BoxGeometry(0.24, 0.014, 0.026);
             const usbTongueMesh = new THREE.Mesh(usbTongueGeo, portTongueMat);
-            usbTongueMesh.position.set(0, -0.012, 0);
+            usbTongueMesh.position.set(0, -0.007, 0);
             portGroup.add(usbTongueMesh);
 
-            // 微細な接点アクセント（上下に小さな金色の接点ライン）
-            [-0.006, 0.006].forEach((offsetZ) => {
+            // 4. 内部の金色接点ピン（上下2列）
+            [-0.007, 0.007].forEach((offsetZ) => {
                 const contactStrip = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.14, 0.004, 0.004),
+                    new THREE.BoxGeometry(0.18, 0.006, 0.005),
                     pinGoldMat
                 );
                 contactStrip.position.set(0, -0.012, offsetZ);
                 portGroup.add(contactStrip);
             });
 
-            // 4. 両脇のスピーカーホール（左右各4つの丸穴）
-            const speakerHoleGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.025, 16);
-            [-0.84, -0.75, -0.66, -0.57, 0.57, 0.66, 0.75, 0.84].forEach((sx) => {
+            // 5. ペンタローブネジ（USB-Cポートの左右）
+            const screwGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.01, 16);
+            [-0.33, 0.33].forEach((sx) => {
+                const screw = new THREE.Mesh(screwGeo, portCollarMat);
+                screw.position.set(sx, -0.003, 0);
+                portGroup.add(screw);
+            });
+
+            // 6. 両脇のスピーカーホール（左4穴・右5穴）
+            const speakerHoleGeo = new THREE.CylinderGeometry(0.017, 0.017, 0.012, 16);
+            [-0.78, -0.69, -0.60, -0.51, 0.48, 0.57, 0.66, 0.75, 0.84].forEach((sx) => {
                 const hole = new THREE.Mesh(speakerHoleGeo, portRecessMat);
-                hole.position.set(sx, -0.01, 0);
+                hole.position.set(sx, -0.004, 0);
                 portGroup.add(hole);
             });
 
