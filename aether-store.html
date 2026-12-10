@@ -888,10 +888,23 @@
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
             controls.enablePan = false;
-            controls.enableZoom = false; // 自由回転時の勝手に拡大を防止
+            controls.enableZoom = true; // マウスホイールズームを有効化
+            controls.zoomSpeed = 0.85;
             controls.minDistance = 2.4;
             controls.maxDistance = 13.5;
             controls.target.copy(DEFAULT_CAM_TARGET);
+
+            // キャンバス上でのホイールズーム時にページスクロールを止める（ズーム範囲内の場合）
+            renderer.domElement.addEventListener('wheel', (e) => {
+                const currentDist = camera.position.distanceTo(controls.target);
+                const zoomingIn = e.deltaY < 0;
+                const zoomingOut = e.deltaY > 0;
+                const canZoom = (zoomingIn && currentDist > controls.minDistance + 0.02) ||
+                                (zoomingOut && currentDist < controls.maxDistance - 0.02);
+                if (canZoom) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
 
             // ユーザーが自由回転（ドラッグ）を始めたら、バッジ5の自動カメラ追従・拡大を解除
             controls.addEventListener('start', () => {
