@@ -344,7 +344,7 @@
                 </div>
 
                 <!-- Three.js 本格3Dスマートフォンステージ（最前面レイヤー z-40） -->
-                <div class="mx-auto w-72 sm:w-80 md:w-96 h-[480px] sm:h-[540px] md:h-[580px] relative z-40 flex flex-col items-center justify-center">
+                <div class="mx-auto w-80 sm:w-96 md:w-[440px] h-[540px] sm:h-[620px] md:h-[680px] relative z-40 flex flex-col items-center justify-center">
                     <div id="hero-phone-wrapper" class="w-full h-full relative z-40 cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
                         <div id="hero-three-container" class="w-full h-full relative z-40"></div>
                     </div>
@@ -835,8 +835,8 @@
 
             const width = Math.max(container.clientWidth, 280);
             const height = Math.max(container.clientHeight, 380);
-            const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-            camera.position.set(0, 0.15, 8.6);
+            const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+            camera.position.set(0, 0.08, 6.15);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setSize(width, height);
@@ -851,7 +851,7 @@
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
             controls.enablePan = false;
-            controls.minDistance = 6.2;
+            controls.minDistance = 4.4;
             controls.maxDistance = 13.5;
 
             // スタジオライティング
@@ -1519,8 +1519,8 @@
 
             // 初期角度（スケールは固定し、ズーム時は素直に拡大）
             phoneGroup.rotation.y = targetYaw;
-            phoneGroup.rotation.x = 0.08;
-            phoneGroup.scale.setScalar(1.0);
+            phoneGroup.rotation.x = 0.06;
+            phoneGroup.scale.setScalar(1.12);
 
             const clock = new THREE.Clock();
 
