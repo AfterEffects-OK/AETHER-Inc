@@ -345,11 +345,11 @@
 
                 <!-- Three.js 本格3Dスマートフォンステージ（最前面レイヤー z-40） -->
                 <div class="mx-auto w-72 sm:w-80 md:w-96 h-[480px] sm:h-[540px] md:h-[580px] relative z-40 flex flex-col items-center justify-center">
-                    <div id="hero-phone-wrapper" class="w-full h-full relative z-40 cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・クリックで表裏切替">
+                    <div id="hero-phone-wrapper" class="w-full h-full relative z-40 cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット">
                         <div id="hero-three-container" class="w-full h-full relative z-40"></div>
                     </div>
                     <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide relative z-10">
-                        ドラッグで自由回転・ホイールでズーム・クリックで表裏切替
+                        ドラッグで自由回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット
                     </p>
                 </div>
             </div>
@@ -1335,25 +1335,102 @@
             volDownBtn.position.set(-1.08, 0.18, 0);
             phoneGroup.add(volDownBtn);
 
-            // ポインター操作でクリック反転とドラッグ追従を両立
+            // スマホ本体のドラッグ移動（平行移動）＆クリック反転・OrbitControls連携
+            let dragMoveOffset = { x: 0, y: 0 };
+            let isMovingPhone = false;
+            let moveStartPointer = { x: 0, y: 0 };
+            let moveStartOffset = { x: 0, y: 0 };
+
             let pointerDownPos = { x: 0, y: 0 };
-            let isDragging = false;
+            let hasDraggedDistance = false;
+
+            const raycaster = new THREE.Raycaster();
+            const pointerNDC = new THREE.Vector2();
+            const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+            let dragStartWorldPoint = new THREE.Vector3();
+
+            // 右クリックまたは Shift+左ドラッグでスマホを移動（通常ドラッグは回転・ホイールはズーム）
+            function shouldMovePhone(event) {
+                if (event.pointerType === 'touch') {
+                    return event.shiftKey;
+                }
+                return event.button === 2 || event.shiftKey;
+            }
+
+            function updateWorldPointFromPointer(event, outVec) {
+                const rect = renderer.domElement.getBoundingClientRect();
+                if (!rect.width || !rect.height) return false;
+
+                pointerNDC.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+                const camDir = new THREE.Vector3();
+                camera.getWorldDirection(camDir);
+                dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), phoneGroup.position);
+
+                raycaster.setFromCamera(pointerNDC, camera);
+                return Boolean(raycaster.ray.intersectPlane(dragPlane, outVec));
+            }
+
+            renderer.domElement.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+            });
 
             renderer.domElement.addEventListener('pointerdown', (e) => {
                 pointerDownPos = { x: e.clientX, y: e.clientY };
-                isDragging = false;
-            });
+                hasDraggedDistance = false;
 
-            renderer.domElement.addEventListener('pointermove', (e) => {
-                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) {
-                    isDragging = true;
+                if (shouldMovePhone(e)) {
+                    isMovingPhone = true;
+                    controls.enabled = false;
+                    moveStartPointer = { x: e.clientX, y: e.clientY };
+                    moveStartOffset = { x: dragMoveOffset.x, y: dragMoveOffset.y };
+                    updateWorldPointFromPointer(e, dragStartWorldPoint);
+                    renderer.domElement.style.cursor = 'move';
                 }
             });
 
-            renderer.domElement.addEventListener('pointerup', (e) => {
-                if (!isDragging && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) <= 6) {
+            window.addEventListener('pointermove', (e) => {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) {
+                    hasDraggedDistance = true;
+                }
+
+                if (!isMovingPhone) return;
+
+                const currentWorldPoint = new THREE.Vector3();
+                if (updateWorldPointFromPointer(e, currentWorldPoint)) {
+                    const deltaX = currentWorldPoint.x - dragStartWorldPoint.x;
+                    const deltaY = currentWorldPoint.y - dragStartWorldPoint.y;
+                    dragMoveOffset.x = Math.min(3.2, Math.max(-3.2, moveStartOffset.x + deltaX));
+                    dragMoveOffset.y = Math.min(2.6, Math.max(-2.6, moveStartOffset.y + deltaY));
+                } else {
+                    const dx = ((e.clientX - moveStartPointer.x) / Math.max(renderer.domElement.clientWidth, 1)) * 4.5;
+                    const dy = -((e.clientY - moveStartPointer.y) / Math.max(renderer.domElement.clientHeight, 1)) * 4.5;
+                    dragMoveOffset.x = Math.min(3.2, Math.max(-3.2, moveStartOffset.x + dx));
+                    dragMoveOffset.y = Math.min(2.6, Math.max(-2.6, moveStartOffset.y + dy));
+                }
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                if (isMovingPhone) {
+                    isMovingPhone = false;
+                    controls.enabled = true;
+                    renderer.domElement.style.cursor = '';
+                    return;
+                }
+
+                if (
+                    e.target === renderer.domElement &&
+                    !hasDraggedDistance &&
+                    Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) <= 6
+                ) {
                     window.toggleHeroPhoneFlipThree();
                 }
+            });
+
+            renderer.domElement.addEventListener('dblclick', () => {
+                dragMoveOffset.x = 0;
+                dragMoveOffset.y = 0;
             });
 
             // 初期角度（スケールは固定し、ズーム時は素直に拡大）
@@ -1374,7 +1451,11 @@
                 const desiredYaw = targetYaw + subtleYaw + userYawOffset;
                 phoneGroup.rotation.y += (desiredYaw - phoneGroup.rotation.y) * 0.085;
                 phoneGroup.rotation.x += (idleTiltX + userPitchOffset - phoneGroup.rotation.x) * 0.085;
-                phoneGroup.position.y = idleBobY;
+
+                const desiredPosX = dragMoveOffset.x;
+                const desiredPosY = dragMoveOffset.y + idleBobY;
+                phoneGroup.position.x += (desiredPosX - phoneGroup.position.x) * 0.14;
+                phoneGroup.position.y += (desiredPosY - phoneGroup.position.y) * 0.14;
 
                 controls.update();
                 renderer.render(scene, camera);
@@ -1423,7 +1504,7 @@
                 mobileCamBtn: '48MP カメラ（背面表示）',
                 mobileTitBtn: 'グレード5 チタニウム（側面表示）',
                 mobileBatPill: '最大32時間バッテリー',
-                threeHint: 'ドラッグで自由回転・ホイールでズーム・クリックで表裏切替',
+                threeHint: 'ドラッグで自由回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット',
                 lineupHeadingHtml: '<span class="inline-block">あなたの日常を解き放つ、</span><span class="inline-block">4つのフラッグシップ。</span>',
                 lineupSubcopyHtml: '<span class="inline-block">洗練されたチタニウムデザインと</span><span class="inline-block">圧倒的なパフォーマンス。</span><span class="inline-block">あなたのスタイルに</span><span class="inline-block">完璧にフィットする一台をお選びください。</span>',
                 selectColorLabel: 'カラーを選択',
@@ -1514,7 +1595,7 @@
                 mobileCamBtn: '48MP Camera (Rear View)',
                 mobileTitBtn: 'Grade 5 Titanium (Side View)',
                 mobileBatPill: 'Up to 32H Battery',
-                threeHint: 'Drag to orbit • Scroll to zoom • Click to flip front/back',
+                threeHint: 'Drag to orbit • Right-drag/Shift+drag to move • Double-click to reset position',
                 lineupHeadingHtml: '<span class="inline-block">Unleash your everyday with </span><span class="inline-block">four flagship models.</span>',
                 lineupSubcopyHtml: '<span class="inline-block">Refined titanium craftsmanship meets </span><span class="inline-block">breakthrough performance. </span><span class="inline-block">Choose the model that fits </span><span class="inline-block">your style seamlessly.</span>',
                 selectColorLabel: 'Select Finish',
