@@ -2915,19 +2915,25 @@
         }
 
         function scrollToTargetModel() {
-            const hash = window.location.hash; // 例: "#model-aether-x-pro"
-            if (!hash || legalPagesData[hash.replace('#', '')]) return;
-
-            const targetEl = document.querySelector(hash);
+            const rawHash = window.location.hash;
+            if (!rawHash) return;
+        
+            const cleanName = rawHash.replace(/^#/, '');
+            if (!cleanName || legalPagesData[cleanName]) return;
+        
+            // #aether-x-pro と #model-aether-x-pro の両方に対応
+            const targetId = cleanName.startsWith('model-') ? cleanName : `model-${cleanName}`;
+            const targetEl = document.getElementById(targetId) || document.querySelector(rawHash);
+        
             if (targetEl) {
                 setTimeout(() => {
                     targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
+        
                     const phoneEl = targetEl.querySelector('.stage-phone');
                     const infoEl = targetEl.querySelector('.stage-info');
                     if (phoneEl) phoneEl.style.opacity = '1';
                     if (infoEl) infoEl.style.opacity = '1';
-
+        
                     targetEl.classList.add('ring-2', 'ring-brand-accent', 'rounded-3xl', 'transition-all');
                     setTimeout(() => {
                         targetEl.classList.remove('ring-2', 'ring-brand-accent');
