@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER | Beyond Titanium. Beyond Imagination.</title>
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5f5f7'/%3E%3Cstop offset='50%25' stop-color='%23a1a1aa'/%3E%3Cstop offset='100%25' stop-color='%2352525b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='64' cy='64' r='56' fill='url(%23g)' stroke='%23ffffff' stroke-width='4'/%3E%3Ctext x='64' y='83' font-family='Inter,Arial,sans-serif' font-weight='900' font-size='56' text-anchor='middle' fill='%230a0a0c'%3E%C3%86%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0a0a0c',
+                            gray: '#141417',
+                            light: '#f5f5f7',
+                            accent: '#2997ff'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-nav {
+            background: rgba(10, 10, 12, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .glass-card {
+            background: rgba(24, 24, 29, 0.72);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .text-stroke-subtle {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
+            color: transparent;
+        }
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 0.45; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.06); }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 6s ease-in-out infinite;
+        }
+        @keyframes floatDevice {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(1deg); }
+        }
+        .animate-float-device {
+            animation: floatDevice 5.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-white antialiased overflow-x-hidden selection:bg-brand-accent selection:text-white">
+
+    <!-- 0. ダミーサイト注意バナー -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-8 bg-amber-500/95 backdrop-blur-md text-brand-dark px-3 sm:px-4 flex items-center justify-center text-[11px] sm:text-xs font-semibold tracking-wide border-b border-amber-300/60 shadow-sm">
+        <span id="demo-banner-mobile" class="sm:hidden truncate">※ このサイトはポートフォリオ・デモ用のダミーサイトです。</span>
+        <span id="demo-banner-text" class="hidden sm:inline truncate">※ このサイトはポートフォリオ・デモ用のダミーサイトです。実在の製品・サービスではなく、実際の購入や決済は行われません。</span>
+    </div>
+
+    <!-- 1. グローバルナビゲーションヘッダー -->
+    <header class="fixed top-8 left-0 right-0 z-40 glass-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- ブランドロゴ -->
+            <a href="#top" class="flex items-center space-x-2.5 group">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-white to-gray-400 flex items-center justify-center text-brand-dark font-bold text-lg tracking-tighter group-hover:scale-105 transition-transform">
+                    Æ
+                </div>
+                <span class="font-semibold text-xl tracking-widest uppercase">AETHER</span>
+            </a>
+
+            <!-- ナビゲーションメニュー -->
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-300">
+                <a href="#vision" data-i18n="navVision" class="hover:text-white transition-colors">ブランドビジョン</a>
+                <a href="#ecosystem" data-i18n="navEcosystem" class="hover:text-white transition-colors">エコシステム</a>
+                <a href="#innovation" data-i18n="navInnovation" class="hover:text-white transition-colors">イノベーション</a>
+                <a href="#news" data-i18n="navNews" class="hover:text-white transition-colors">ニュース</a>
+            </nav>
+
+            <!-- 言語切替 & 公式ストアCTA -->
+            <div class="flex items-center space-x-2.5 sm:space-x-4">
+                <div class="flex items-center bg-white/5 border border-white/15 rounded-full p-0.5 text-xs font-semibold">
+                    <button type="button" id="lang-btn-ja" onclick="setLanguage('ja')" class="px-2.5 py-1 rounded-full bg-brand-accent text-white transition-colors">JP</button>
+                    <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-gray-400 hover:text-white transition-colors">EN</button>
+                </div>
+                <a href="aether-store.html" onclick="navigateToStore(event)" data-i18n="headerStoreBtn"
+                   class="px-4 sm:px-5 py-2 rounded-full bg-brand-accent hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-brand-accent/25 flex items-center space-x-1.5">
+                    <span>公式ストア</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. ヒーローセクション（ブランドポータル） -->
+    <section id="top" class="relative min-h-screen pt-32 pb-20 flex flex-col justify-center items-center overflow-hidden">
+        <!-- アンビエントグロー -->
+        <div class="animate-pulse-slow absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] bg-blue-600/20 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-cyan-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <!-- 背景タイポグラフィ -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-0 whitespace-nowrap">
+            <span class="text-[20vw] font-black tracking-tighter text-stroke-subtle uppercase leading-none">
+                AETHER
+            </span>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- 左側：ブランドステートメント＆ストア遷移CTA -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full glass-card border border-brand-accent/40 text-xs font-semibold text-cyan-300 tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-brand-accent animate-ping"></span>
+                        <span data-i18n="heroBadge">AETHER X SERIES — NOW AVAILABLE</span>
+                    </div>
+
+                    <h1 data-i18n="heroHeadline" class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-gray-400">
+                        知性とチタニウムが、<br>ひとつになる。
+                    </h1>
+
+                    <p data-i18n="heroLead" class="text-gray-400 text-base sm:text-xl font-light max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        航空宇宙グレードの精巧なハードウェア造形と、第2世代3nmシリコン「A19 Pro」が織りなす次世代モバイル体験。公式オンラインストアで全ラインナップをご体感ください。
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="aether-store.html" onclick="navigateToStore(event)"
+                           class="w-full sm:w-auto px-8 py-4 rounded-full bg-brand-accent hover:bg-blue-500 text-white font-semibold text-base transition-all shadow-xl shadow-brand-accent/30 hover:scale-105 active:scale-95 flex items-center justify-center space-x-2.5">
+                            <span data-i18n="heroPrimaryCta">公式オンラインストアへ</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </a>
+                        <a href="#ecosystem" data-i18n="heroSecondaryCta"
+                           class="w-full sm:w-auto px-8 py-4 rounded-full glass-card hover:bg-white/10 text-white font-medium text-base transition-colors border border-white/15">
+                            製品ラインナップを見る
+                        </a>
+                    </div>
+
+                    <!-- ハイライト指標 -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">Grade 5</div>
+                            <div data-i18n="stat1" class="text-xs text-gray-400 mt-1">航空宇宙チタニウム</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-cyan-400">A19 Pro</div>
+                            <div data-i18n="stat2" class="text-xs text-gray-400 mt-1">次世代3nmチップ</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">48MP</div>
+                            <div data-i18n="stat3" class="text-xs text-gray-400 mt-1">光学5倍トリプルカメラ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：フラッグシップビジュアルカード -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="animate-float-device relative w-72 sm:w-80 aspect-[9/18] rounded-[3rem] p-3 bg-gradient-to-b from-stone-400 via-stone-600 to-zinc-800 shadow-[0_35px_80px_rgba(0,0,0,0.85)] border border-white/30">
+                        <div class="w-full h-full rounded-[2.4rem] bg-gradient-to-br from-blue-950 via-black to-amber-950/60 p-6 flex flex-col justify-between relative overflow-hidden">
+                            <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full bg-gradient-to-tr from-brand-accent/40 to-purple-500/30 blur-2xl"></div>
+                            
+                            <div class="relative z-10 flex justify-between items-center">
+                                <span class="text-[11px] font-mono tracking-widest text-cyan-300">FLAGSHIP</span>
+                                <span class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-gray-300">3D VIEW READY</span>
+                            </div>
+
+                            <div class="relative z-10 my-auto text-center space-y-3">
+                                <div class="w-16 h-16 mx-auto rounded-full border border-white/20 bg-white/5 backdrop-blur-md flex items-center justify-center text-3xl font-black text-white shadow-inner">
+                                    Æ
+                                </div>
+                                <div class="text-2xl font-bold tracking-tight">AETHER X Pro</div>
+                                <p data-i18n="cardSub" class="text-xs text-gray-400">6.9" ProMotion OLED • 32H Battery</p>
+                            </div>
+
+                            <a href="aether-store.html" onclick="navigateToStore(event)" data-i18n="cardStoreLink"
+                               class="relative z-10 w-full py-3 rounded-2xl bg-white/15 hover:bg-brand-accent text-white text-xs font-semibold text-center backdrop-blur-md border border-white/20 transition-colors">
+                                ストアで3Dモデル・価格を見る →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. ブランドビジョンセクション -->
+    <section id="vision" class="py-24 sm:py-32 bg-brand-gray border-t border-white/10 relative">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="text-brand-accent font-semibold tracking-widest uppercase text-xs">OUR PHILOSOPHY</span>
+            <h2 data-i18n="visionTitle" class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+                テクノロジーは、空気のように自然であるべきだ。
+            </h2>
+            <p data-i18n="visionDesc" class="text-gray-400 text-base sm:text-lg leading-relaxed max-w-3xl mx-auto">
+                AETHER（エーテル）は、最先端の演算能力と洗練されたマテリアルデザインを融合させることで、持つ人の創造性を制限から解き放つプロダクトを追求しています。1ミクロン単位で削り出されたチタニウムの曲線から、暗闇さえも鮮明に描き出す光学システムまで、すべてが妥協なきクラフトマンシップの結晶です。
+            </p>
+        </div>
+    </section>
+
+    <!-- 4. プロダクトエコシステム（公式ストアへの導線カード） -->
+    <section id="ecosystem" class="py-24 sm:py-32 bg-brand-dark border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+                <div>
+                    <span class="text-brand-accent font-semibold tracking-widest uppercase text-xs">PRODUCT LINEUP</span>
+                    <h2 data-i18n="ecoTitle" class="text-3xl sm:text-5xl font-bold tracking-tight mt-2">
+                        AETHER X ファミリー
+                    </h2>
+                </div>
+                <a href="aether-store.html" onclick="navigateToStore(event)" class="inline-flex items-center space-x-2 text-brand-accent hover:text-cyan-300 font-semibold text-sm sm:text-base transition-colors">
+                    <span data-i18n="ecoAllLink">公式オンラインストアですべて比較・購入する</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- モデルカード 1 -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-brand-accent/50 transition-all group">
+                    <div>
+                        <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">FLAGSHIP</span>
+                        <h3 class="text-xl font-bold mt-4">AETHER X Pro Max</h3>
+                        <p data-i18n="m1Desc" class="text-xs text-gray-400 mt-2 leading-relaxed">6.9インチ ProMotion OLED、A19 Pro、最大32時間連続再生の頂点モデル。</p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-sm font-bold">¥189,800〜</span>
+                        <a href="aether-store.html#showcase-section" onclick="navigateToStore(event)" data-i18n="buyBtn" class="px-4 py-2 rounded-full bg-brand-accent group-hover:bg-blue-500 text-white text-xs font-semibold transition-colors">購入する</a>
+                    </div>
+                </div>
+
+                <!-- モデルカード 2 -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-brand-accent/50 transition-all group">
+                    <div>
+                        <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-brand-accent/20 text-brand-accent">PRO PERFORMANCE</span>
+                        <h3 class="text-xl font-bold mt-4">AETHER X Pro</h3>
+                        <p data-i18n="m2Desc" class="text-xs text-gray-400 mt-2 leading-relaxed">6.3インチの絶妙なサイズに48MPトリプルカメラとチタニウムを凝縮。</p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-sm font-bold">¥159,800〜</span>
+                        <a href="aether-store.html#showcase-section" onclick="navigateToStore(event)" data-i18n="buyBtn" class="px-4 py-2 rounded-full bg-brand-accent group-hover:bg-blue-500 text-white text-xs font-semibold transition-colors">購入する</a>
+                    </div>
+                </div>
+
+                <!-- モデルカード 3 -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-brand-accent/50 transition-all group">
+                    <div>
+                        <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300">STANDARD</span>
+                        <h3 class="text-xl font-bold mt-4">AETHER X</h3>
+                        <p data-i18n="m3Desc" class="text-xs text-gray-400 mt-2 leading-relaxed">6.1インチ OLEDと鮮烈な4色のカラーインフューズガラスを採用。</p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-sm font-bold">¥124,800〜</span>
+                        <a href="aether-store.html#showcase-section" onclick="navigateToStore(event)" data-i18n="buyBtn" class="px-4 py-2 rounded-full bg-brand-accent group-hover:bg-blue-500 text-white text-xs font-semibold transition-colors">購入する</a>
+                    </div>
+                </div>
+
+                <!-- モデルカード 4 -->
+                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-brand-accent/50 transition-all group">
+                    <div>
+                        <span class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">COMPACT</span>
+                        <h3 class="text-xl font-bold mt-4">AETHER X Mini</h3>
+                        <p data-i18n="m4Desc" class="text-xs text-gray-400 mt-2 leading-relaxed">わずか148gの超軽量ボディ。ポケットに収まる5.6インチモデル。</p>
+                    </div>
+                    <div class="pt-6 mt-6 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-sm font-bold">¥109,800〜</span>
+                        <a href="aether-store.html#showcase-section" onclick="navigateToStore(event)" data-i18n="buyBtn" class="px-4 py-2 rounded-full bg-brand-accent group-hover:bg-blue-500 text-white text-xs font-semibold transition-colors">購入する</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. イノベーション＆ニュース -->
+    <section id="innovation" class="py-24 bg-brand-gray border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card rounded-3xl p-8 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-accent/20 text-brand-accent flex items-center justify-center font-bold text-sm">3nm</div>
+                    <h3 data-i18n="inn1Title" class="text-xl font-bold">A19 Pro シリコン</h3>
+                    <p data-i18n="inn1Desc" class="text-sm text-gray-400 leading-relaxed">Neural Engine演算速度が40%向上。オンデバイスAIとレイトレーシングを驚異的な省電力で実行します。</p>
+                </div>
+                <div class="glass-card rounded-3xl p-8 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-sm">Ti-5</div>
+                    <h3 data-i18n="inn2Title" class="text-xl font-bold">グレード5 チタニウム</h3>
+                    <p data-i18n="inn2Desc" class="text-sm text-gray-400 leading-relaxed">精密ブラスト加工を施したチタニウムフレームと1.15mmの超狭額縁ベゼルが極上の手触りを実現。</p>
+                </div>
+                <div class="glass-card rounded-3xl p-8 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">32H</div>
+                    <h3 data-i18n="inn3Title" class="text-xl font-bold">最大32時間連続再生</h3>
+                    <p data-i18n="inn3Desc" class="text-sm text-gray-400 leading-relaxed">高密度積層バッテリーとMagSafe 35W高速ワイヤレス充電に対応。わずか20分で最大50%チャージ。</p>
+                </div>
+            </div>
+
+            <!-- ニュースリリース -->
+            <div id="news" class="mt-20 glass-card rounded-3xl p-8 sm:p-10 border border-white/10">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 data-i18n="newsHeading" class="text-xl sm:text-2xl font-bold">最新ニュース</h3>
+                    <span class="text-xs font-mono text-gray-400">PRESS RELEASE</span>
+                </div>
+                <div class="divide-y divide-white/10 text-sm">
+                    <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center space-x-4">
+                            <span class="text-xs font-mono text-gray-400">2026.10.01</span>
+                            <span data-i18n="news1" class="text-gray-200">次世代フラッグシップ「AETHER X Pro / Pro Max」公式オンラインストアにて販売開始</span>
+                        </div>
+                        <a href="aether-store.html" onclick="navigateToStore(event)" data-i18n="newsLink" class="text-xs text-brand-accent hover:underline shrink-0">ストアを見る →</a>
+                    </div>
+                    <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center space-x-4">
+                            <span class="text-xs font-mono text-gray-400">2026.09.18</span>
+                            <span data-i18n="news2" class="text-gray-200">AETHER Inc.、2030年までの全製品カーボンニュートラル達成ロードマップを発表</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ボトム大型CTAバナー -->
+            <div class="mt-20 rounded-3xl bg-gradient-to-r from-blue-900/50 via-brand-gray to-cyan-900/40 border border-white/15 p-10 sm:p-14 text-center space-y-6">
+                <h2 data-i18n="bottomCtaTitle" class="text-3xl sm:text-5xl font-bold tracking-tight">
+                    さあ、新しいAETHERを手に入れよう。
+                </h2>
+                <p data-i18n="bottomCtaDesc" class="text-gray-300 text-sm sm:text-base max-w-xl mx-auto">
+                    全モデル送料無料・14日間返品保証付き。公式オンラインストアで3Dモデルやカラーバリエーションをお試しいただけます。
+                </p>
+                <div>
+                    <a href="aether-store.html" onclick="navigateToStore(event)"
+                       class="inline-flex items-center space-x-2.5 px-9 py-4 rounded-full bg-white text-brand-dark hover:bg-gray-200 font-bold text-base transition-all shadow-2xl hover:scale-105">
+                        <span data-i18n="bottomCtaBtn">AETHER 公式オンラインストアへ進む</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="bg-brand-dark border-t border-white/10 py-12 text-gray-400 text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+                <span class="font-bold text-white tracking-widest">AETHER</span>
+                <span>© 2026 AETHER Inc. All rights reserved.</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                <a href="aether-store.html" onclick="navigateToStore(event)" data-i18n="footerStore" class="hover:text-white transition-colors">公式オンラインストア</a>
+                <a href="aether-store.html#privacy" onclick="navigateToStore(event, 'privacy')" data-i18n="footerPrivacy" class="hover:text-white transition-colors">プライバシーポリシー</a>
+                <a href="aether-store.html#terms" onclick="navigateToStore(event, 'terms')" data-i18n="footerTerms" class="hover:text-white transition-colors">利用規約</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- トップへ戻るボタン（ホバーラベル付き） -->
+    <button id="scroll-to-top-btn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="ページの一番上に戻る"
+        class="group fixed bottom-6 right-5 sm:right-8 z-40 w-12 h-12 rounded-full glass-card border border-white/20 hover:border-brand-accent/70 bg-brand-gray/85 hover:bg-brand-accent text-white shadow-2xl flex items-center justify-center opacity-0 translate-y-6 pointer-events-none transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none">
+        <span data-i18n="scrollTopLabel"
+            class="absolute right-14 px-3 py-1.5 rounded-full glass-card border border-white/15 bg-brand-dark/95 text-white text-xs font-medium whitespace-nowrap shadow-xl opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 pointer-events-none">
+            トップへ戻る
+        </span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
+
+    <!-- ストア遷移確認・案内モーダル（プレビュー環境で相対リンクが解決できない場合のフォールバック） -->
+    <div id="store-bridge-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card rounded-3xl max-w-md w-full p-8 text-center border border-white/15 shadow-2xl space-y-5">
+            <div class="w-14 h-14 rounded-full bg-brand-accent/20 text-brand-accent flex items-center justify-center mx-auto font-black text-2xl">
+                Æ
+            </div>
+            <h3 data-i18n="bridgeTitle" class="text-xl font-bold text-white">AETHER 公式オンラインストアへ移動</h3>
+            <p data-i18n="bridgeDesc" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                プレビュー環境では別ファイル（aether-store.html）への自動ページ遷移が制限される場合があります。右側のファイル一覧から「AETHER 公式オンラインストア (aether-store.html)」を選択してストア画面をご覧ください。
+            </p>
+            <button type="button" onclick="closeBridgeModal()" data-i18n="bridgeClose"
+                class="w-full py-3 rounded-full bg-brand-accent hover:bg-blue-500 text-white font-semibold text-sm transition-colors">
+                閉じる
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'ja';
+
+        const i18n = {
+            ja: {
+                demoBannerMobile: '※ このサイトはポートフォリオ・デモ用のダミーサイトです。',
+                demoBanner: '※ このサイトはポートフォリオ・デモ用のダミーサイトです。実在の製品・サービスではなく、実際の購入や決済は行われません。',
+                navVision: 'ブランドビジョン',
+                navEcosystem: 'エコシステム',
+                navInnovation: 'イノベーション',
+                navNews: 'ニュース',
+                headerStoreBtn: '公式ストア',
+                heroBadge: 'AETHER X SERIES — NOW AVAILABLE',
+                heroHeadline: '知性とチタニウムが、<br>ひとつになる。',
+                heroLead: '航空宇宙グレードの精巧なハードウェア造形と、第2世代3nmシリコン「A19 Pro」が織りなす次世代モバイル体験。公式オンラインストアで全ラインナップをご体感ください。',
+                heroPrimaryCta: '公式オンラインストアへ',
+                heroSecondaryCta: '製品ラインナップを見る',
+                stat1: '航空宇宙チタニウム',
+                stat2: '次世代3nmチップ',
+                stat3: '光学5倍トリプルカメラ',
+                cardSub: '6.9" ProMotion OLED • 32H Battery',
+                cardStoreLink: 'ストアで3Dモデル・価格を見る →',
+                visionTitle: 'テクノロジーは、空気のように自然であるべきだ。',
+                visionDesc: 'AETHER（エーテル）は、最先端の演算能力と洗練されたマテリアルデザインを融合させることで、持つ人の創造性を制限から解き放つプロダクトを追求しています。1ミクロン単位で削り出されたチタニウムの曲線から、暗闇さえも鮮明に描き出す光学システムまで、すべてが妥協なきクラフトマンシップの結晶です。',
+                ecoTitle: 'AETHER X ファミリー',
+                ecoAllLink: '公式オンラインストアですべて比較・購入する',
+                m1Desc: '6.9インチ ProMotion OLED、A19 Pro、最大32時間連続再生の頂点モデル。',
+                m2Desc: '6.3インチの絶妙なサイズに48MPトリプルカメラとチタニウムを凝縮。',
+                m3Desc: '6.1インチ OLEDと鮮烈な4色のカラーインフューズガラスを採用。',
+                m4Desc: 'わずか148gの超軽量ボディ。ポケットに収まる5.6インチモデル。',
+                buyBtn: '購入する',
+                inn1Title: 'A19 Pro シリコン',
+                inn1Desc: 'Neural Engine演算速度が40%向上。オンデバイスAIとレイトレーシングを驚異的な省電力で実行します。',
+                inn2Title: 'グレード5 チタニウム',
+                inn2Desc: '精密ブラスト加工を施したチタニウムフレームと1.15mmの超狭額縁ベゼルが極上の手触りを実現。',
+                inn3Title: '最大32時間連続再生',
+                inn3Desc: '高密度積層バッテリーとMagSafe 35W高速ワイヤレス充電に対応。わずか20分で最大50%チャージ。',
+                newsHeading: '最新ニュース',
+                news1: '次世代フラッグシップ「AETHER X Pro / Pro Max」公式オンラインストアにて販売開始',
+                news2: 'AETHER Inc.、2030年までの全製品カーボンニュートラル達成ロードマップを発表',
+                newsLink: 'ストアを見る →',
+                bottomCtaTitle: 'さあ、新しいAETHERを手に入れよう。',
+                bottomCtaDesc: '全モデル送料無料・14日間返品保証付き。公式オンラインストアで3Dモデルやカラーバリエーションをお試しいただけます。',
+                bottomCtaBtn: 'AETHER 公式オンラインストアへ進む',
+                footerStore: '公式オンラインストア',
+                footerPrivacy: 'プライバシーポリシー',
+                footerTerms: '利用規約',
+                scrollTopLabel: 'トップへ戻る',
+                bridgeTitle: 'AETHER 公式オンラインストアへ移動',
+                bridgeDesc: 'プレビュー環境では別ファイル（aether-store.html）への自動ページ遷移が制限される場合があります。ファイル一覧から「AETHER 公式オンラインストア (aether-store.html)」を開いてご覧ください。',
+                bridgeClose: '閉じる'
+            },
+            en: {
+                demoBannerMobile: '* Note: This is a portfolio demo site.',
+                demoBanner: '* Note: This is a portfolio demo site. Products and services are fictional, and no real purchases or payments are processed.',
+                navVision: 'Vision',
+                navEcosystem: 'Ecosystem',
+                navInnovation: 'Innovation',
+                navNews: 'News',
+                headerStoreBtn: 'Official Store',
+                heroBadge: 'AETHER X SERIES — NOW AVAILABLE',
+                heroHeadline: 'Intelligence and Titanium,<br>Unified.',
+                heroLead: 'Aerospace-grade industrial craftsmanship meets the 2nd-generation 3nm A19 Pro silicon. Explore the complete flagship lineup in the AETHER Official Online Store.',
+                heroPrimaryCta: 'Visit Official Online Store',
+                heroSecondaryCta: 'Explore Product Lineup',
+                stat1: 'Aerospace Titanium',
+                stat2: 'Next-Gen 3nm Silicon',
+                stat3: '5x Optical Triple Camera',
+                cardSub: '6.9" ProMotion OLED • 32H Battery',
+                cardStoreLink: 'Explore 3D Model & Pricing in Store →',
+                visionTitle: 'Technology should feel as effortless as air.',
+                visionDesc: 'AETHER merges breakthrough silicon intelligence with refined material design to liberate human creativity. From micron-milled Grade 5 titanium contours to low-light optical precision, every detail embodies uncompromising craftsmanship.',
+                ecoTitle: 'The AETHER X Family',
+                ecoAllLink: 'Compare and shop all models in the Official Store',
+                m1Desc: '6.9" ProMotion OLED, A19 Pro chip, and up to 32 hours of video playback.',
+                m2Desc: 'Pro 48MP triple camera system and titanium frame in a balanced 6.3" size.',
+                m3Desc: '6.1" OLED display and vibrant color-infused back glass in four finishes.',
+                m4Desc: 'Ultra-lightweight 148g frame with a pocket-friendly 5.6" OLED display.',
+                buyBtn: 'Buy',
+                inn1Title: 'A19 Pro Silicon',
+                inn1Desc: '40% faster Neural Engine delivers on-device AI and hardware ray tracing with remarkable efficiency.',
+                inn2Title: 'Grade 5 Titanium',
+                inn2Desc: 'Precision micro-blasted titanium chassis paired with ultra-thin 1.15mm display borders.',
+                inn3Title: 'Up to 32H Playback',
+                inn3Desc: 'High-density stacked battery with 35W MagSafe fast wireless charging—50% in just 20 minutes.',
+                newsHeading: 'Latest News',
+                news1: 'Next-generation flagship AETHER X Pro & Pro Max now available at the Official Online Store',
+                news2: 'AETHER Inc. announces roadmap to achieve 100% product carbon neutrality by 2030',
+                newsLink: 'Visit Store →',
+                bottomCtaTitle: 'Experience the new AETHER today.',
+                bottomCtaDesc: 'Free nationwide shipping and 14-day free returns on all models. Try interactive 3D models and finishes in the Official Store.',
+                bottomCtaBtn: 'Enter AETHER Official Online Store',
+                footerStore: 'Official Online Store',
+                footerPrivacy: 'Privacy Policy',
+                footerTerms: 'Terms of Service',
+                scrollTopLabel: 'Back to Top',
+                bridgeTitle: 'Opening AETHER Official Online Store',
+                bridgeDesc: 'In sandboxed preview mode, cross-file navigation to aether-store.html may be restricted. Select "AETHER 公式オンラインストア (aether-store.html)" from the file switcher to open the store.',
+                bridgeClose: 'Close'
+            }
+        };
+
+        function setLanguage(lang) {
+            if (!i18n[lang]) return;
+            currentLang = lang;
+            const t = i18n[lang];
+            document.documentElement.lang = lang;
+
+            const btnJa = document.getElementById('lang-btn-ja');
+            const btnEn = document.getElementById('lang-btn-en');
+            if (btnJa && btnEn) {
+                btnJa.className = lang === 'ja'
+                    ? 'px-2.5 py-1 rounded-full bg-brand-accent text-white transition-colors'
+                    : 'px-2.5 py-1 rounded-full text-gray-400 hover:text-white transition-colors';
+                btnEn.className = lang === 'en'
+                    ? 'px-2.5 py-1 rounded-full bg-brand-accent text-white transition-colors'
+                    : 'px-2.5 py-1 rounded-full text-gray-400 hover:text-white transition-colors';
+            }
+
+            const bannerMobile = document.getElementById('demo-banner-mobile');
+            if (bannerMobile) bannerMobile.textContent = t.demoBannerMobile;
+            const bannerFull = document.getElementById('demo-banner-text');
+            if (bannerFull) bannerFull.textContent = t.demoBanner;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (typeof t[key] === 'string') {
+                    if (key === 'heroHeadline') {
+                        el.innerHTML = t[key];
+                    } else {
+                        el.textContent = t[key];
+                    }
+                }
+            });
+        }
+
+        function navigateToStore(event, hash) {
+            if (window.location.protocol === 'blob:') {
+                if (event) event.preventDefault();
+                const modal = document.getElementById('store-bridge-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                return;
+            }
+            if (hash) {
+                if (event) event.preventDefault();
+                window.location.href = `aether-store.html#${hash}`;
+            }
+        }
+
+        function closeBridgeModal() {
+            const modal = document.getElementById('store-bridge-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('scroll-to-top-btn');
+            if (!btn) return;
+            if (window.scrollY > 360) {
+                btn.classList.remove('opacity-0', 'translate-y-6', 'pointer-events-none');
+                btn.classList.add('opacity-100', 'translate-y-0');
+            } else {
+                btn.classList.add('opacity-0', 'translate-y-6', 'pointer-events-none');
+                btn.classList.remove('opacity-100', 'translate-y-0');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.clearRect(0, 0, size, size);
+                const grad = ctx.createLinearGradient(0, 0, size, size);
+                grad.addColorStop(0, '#f4f4f6');
+                grad.addColorStop(0.5, '#b4b4bc');
+                grad.addColorStop(1, '#686870');
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size * 0.45, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.lineWidth = size * 0.03;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.stroke();
+                ctx.fillStyle = '#0a0a0c';
+                ctx.font = `900 ${Math.round(size * 0.44)}px Inter, Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Æ', size / 2, size / 2 + size * 0.03);
+                const favLink = document.getElementById('dynamic-favicon');
+                if (favLink) favLink.href = canvas.toDataURL('image/png');
+            }
+            setLanguage('ja');
+        });
+    </script>
+</body>
+</html>
