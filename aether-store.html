@@ -809,6 +809,7 @@
 
         // 逆回転（負のY回転方向）で背面カメラへ回り込む
         let targetYaw = 0.24;
+        let targetPitch = 0.06;
         let userYawOffset = 0;
         let userPitchOffset = 0;
 
@@ -1649,25 +1650,27 @@
             function animateThree() {
                 requestAnimationFrame(animateThree);
                 const elapsed = clock.getElapsedTime();
-
-                // バッジ5のときのみ「回転＋拡大＋位置移動」を実行
+            
                 if (isBadge5Active) {
                     const idleBobY = Math.sin(elapsed * 1.4) * 0.02;
-                    const idleTiltX = Math.cos(elapsed * 1.1) * 0.015 + 0.08;
-
-                    phoneGroup.rotation.y += (targetYaw - phoneGroup.rotation.y) * 0.085;
-                    phoneGroup.rotation.x += (idleTiltX - phoneGroup.rotation.x) * 0.085;
-
+                    const desiredPitch = targetPitch + Math.cos(elapsed * 1.1) * 0.015;
+            
+                    // 1. カメラアイランドが正面カメラ側へ向く角度へ回転
+                    phoneGroup.rotation.y += (targetYaw - phoneGroup.rotation.y) * 0.1;
+                    phoneGroup.rotation.x += (desiredPitch - phoneGroup.rotation.x) * 0.1;
+            
+                    // 2. 位置移動オフセット
                     const desiredPosX = dragMoveOffset.x + BADGE5_POSITION_OFFSET.x;
                     const desiredPosY = dragMoveOffset.y + BADGE5_POSITION_OFFSET.y + idleBobY;
                     phoneGroup.position.x += (desiredPosX - phoneGroup.position.x) * 0.14;
                     phoneGroup.position.y += (desiredPosY - phoneGroup.position.y) * 0.14;
-
+            
                     phoneGroup.updateMatrixWorld(true);
-
+            
+                    // 3. カメラアイランドのワールド座標を注視点にして拡大ズーム
                     islandMesh.getWorldPosition(islandWorldPos);
                     desiredCamTarget.copy(islandWorldPos);
-
+            
                     viewDirVec.subVectors(camera.position, controls.target);
                     if (viewDirVec.lengthSq() < 0.0001) {
                         viewDirVec.set(0, 0, 1);
@@ -1675,17 +1678,18 @@
                         viewDirVec.normalize();
                     }
                     desiredCamPos.copy(desiredCamTarget).addScaledVector(viewDirVec, BADGE5_ZOOM_DISTANCE);
-
-                    camera.position.lerp(desiredCamPos, 0.085);
-                    controls.target.lerp(desiredCamTarget, 0.085);
+            
+                    camera.position.lerp(desiredCamPos, 0.1);
+                    controls.target.lerp(desiredCamTarget, 0.1);
                 } else {
-                    // バッジ5以外：拡大・位置移動は行わず、側面表示(side)や自由回転を妨げない
-                    if (currentViewMode === 'side') {
+                    if (currentViewMode === 'side' || currentViewMode === 'front') {
                         phoneGroup.rotation.y += (targetYaw - phoneGroup.rotation.y) * 0.085;
+                        phoneGroup.rotation.x += (targetPitch - phoneGroup.rotation.x) * 0.085;
                     }
+            
                     phoneGroup.position.x += (dragMoveOffset.x - phoneGroup.position.x) * 0.14;
                     phoneGroup.position.y += (dragMoveOffset.y - phoneGroup.position.y) * 0.14;
-
+            
                     if (shouldTransitionCamera) {
                         camera.position.lerp(desiredCamPos, 0.1);
                         controls.target.lerp(desiredCamTarget, 0.1);
@@ -1699,7 +1703,7 @@
                         }
                     }
                 }
-
+            
                 controls.update();
                 renderer.render(scene, camera);
             }
