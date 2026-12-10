@@ -908,15 +908,15 @@
               ior: 1.65
             });
 
-            // 本体チタニウムフレーム（角丸半径を 0.28 → 0.44 に拡大）
-            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 8, 0.44);
+            // 本体チタニウムフレーム（角丸半径を 0.44 → 0.78 に大幅拡大して強いR形状に）
+            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 10, 0.78);
             const bodyMesh = new THREE.Mesh(bodyGeo, titaniumFrameMat);
             bodyMesh.castShadow = true;
             bodyMesh.receiveShadow = true;
             phoneGroup.add(bodyMesh);
     
-            // 背面ガラスパネル（角丸半径を 0.25 → 0.40 に拡大）
-            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 8, 0.40);
+            // 背面ガラスパネル（角丸半径を 0.40 → 0.72 に大幅拡大）
+            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 10, 0.72);
             const backMesh = new THREE.Mesh(backGeo, backGlassMat);
             backMesh.position.z = -0.118;
             phoneGroup.add(backMesh);
@@ -1055,17 +1055,68 @@
                 screenTexture.needsUpdate = true;
             };
 
-            const screenGeo = new RoundedBoxGeometry(1.98, 4.2, 0.015, 8, 0.38);
+            // 2Dの角丸長方形を押し出してフロントディスプレイを生成
+            function createRoundedRectShape(width, height, radius) {
+                const shape = new THREE.Shape();
+                const x = -width / 2;
+                const y = -height / 2;
+                const r = Math.min(radius, width / 2, height / 2);
+
+                shape.moveTo(x + r, y);
+                shape.lineTo(x + width - r, y);
+                shape.quadraticCurveTo(x + width, y, x + width, y + r);
+                shape.lineTo(x + width, y + height - r);
+                shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+                shape.lineTo(x + r, y + height);
+                shape.quadraticCurveTo(x, y + height, x, y + height - r);
+                shape.lineTo(x, y + r);
+                shape.quadraticCurveTo(x, y, x + r, y);
+                return shape;
+            }
+
+            const screenWidth = 1.92;
+            const screenHeight = 4.14;
+            const screenCornerRadius = 0.62; // 正面・背面の角丸半径（強く丸める）
+            const screenDepth = 0.012;
+            const screenBevelSize = 0.022; // エッジを丸く押し出す幅
+            const screenBevelThickness = 0.022; // 前後方向のエッジ丸み厚み
+
+            const screenShape = createRoundedRectShape(screenWidth, screenHeight, screenCornerRadius);
+            const screenGeo = new THREE.ExtrudeGeometry(screenShape, {
+                depth: screenDepth,
+                bevelEnabled: true,
+                bevelSegments: 10,
+                steps: 1,
+                bevelSize: screenBevelSize,
+                bevelThickness: screenBevelThickness,
+                curveSegments: 32
+            });
+
+            // ExtrudeGeometry の UV を 0〜1 に正規化して CanvasTexture を正しくマッピング
+            screenGeo.computeBoundingBox();
+            const bbox = screenGeo.boundingBox;
+            const spanX = bbox.max.x - bbox.min.x || 1;
+            const spanY = bbox.max.y - bbox.min.y || 1;
+            const posAttr = screenGeo.attributes.position;
+            const uvAttr = screenGeo.attributes.uv;
+
+            for (let i = 0; i < posAttr.count; i++) {
+                const vx = posAttr.getX(i);
+                const vy = posAttr.getY(i);
+                uvAttr.setXY(i, (vx - bbox.min.x) / spanX, (vy - bbox.min.y) / spanY);
+            }
+            uvAttr.needsUpdate = true;
+
             const screenMat = new THREE.MeshStandardMaterial({
-              map: screenTexture,
-              roughness: 0.16,
-              metalness: 0.05,
-              emissive: 0xffffff,
-              emissiveMap: screenTexture,
-              emissiveIntensity: 0.45
+                map: screenTexture,
+                roughness: 0.16,
+                metalness: 0.05,
+                emissive: 0xffffff,
+                emissiveMap: screenTexture,
+                emissiveIntensity: 0.45
             });
             const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-            screenMesh.position.z = 0.118;
+            screenMesh.position.z = 0.106;
             phoneGroup.add(screenMesh);
 
             // カメラアイランド（背面左上）
