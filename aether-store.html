@@ -908,15 +908,15 @@
               ior: 1.65
             });
 
-            // 本体チタニウムフレーム（角丸半径を 0.44 → 0.78 に大幅拡大して強いR形状に）
-            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 10, 0.78);
+            // 本体チタニウムフレーム（4隅のカーブを 0.78 → 0.42 に弱めて引き締まったシルエットに）
+            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 10, 0.42);
             const bodyMesh = new THREE.Mesh(bodyGeo, titaniumFrameMat);
             bodyMesh.castShadow = true;
             bodyMesh.receiveShadow = true;
             phoneGroup.add(bodyMesh);
     
-            // 背面ガラスパネル（角丸半径を 0.40 → 0.72 に大幅拡大）
-            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 10, 0.72);
+            // 背面ガラスパネル（4隅のカーブを 0.72 → 0.38 に弱める）
+            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 10, 0.38);
             const backMesh = new THREE.Mesh(backGeo, backGlassMat);
             backMesh.position.z = -0.118;
             phoneGroup.add(backMesh);
@@ -1076,10 +1076,10 @@
 
             const screenWidth = 1.92;
             const screenHeight = 4.14;
-            const screenCornerRadius = 0.62; // 正面・背面の角丸半径（強く丸める）
+            const screenCornerRadius = 0.36; // 4隅のカーブを 0.62 → 0.36 に弱める
             const screenDepth = 0.012;
-            const screenBevelSize = 0.022; // エッジを丸く押し出す幅
-            const screenBevelThickness = 0.022; // 前後方向のエッジ丸み厚み
+            const screenBevelSize = 0.018; // エッジの押し出し丸み
+            const screenBevelThickness = 0.018; // 前後方向のエッジ丸み厚み
 
             const screenShape = createRoundedRectShape(screenWidth, screenHeight, screenCornerRadius);
             const screenGeo = new THREE.ExtrudeGeometry(screenShape, {
