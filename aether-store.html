@@ -2921,25 +2921,45 @@
             const cleanName = rawHash.replace(/^#/, '');
             if (!cleanName || legalPagesData[cleanName]) return;
         
-            // #aether-x-pro と #model-aether-x-pro の両方に対応
             const targetId = cleanName.startsWith('model-') ? cleanName : `model-${cleanName}`;
             const targetEl = document.getElementById(targetId) || document.querySelector(rawHash);
+            if (!targetEl) return;
         
-            if (targetEl) {
-                setTimeout(() => {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // 対象ステージのパララックス初期状態を即座に完了状態へ寄せる
+            const allStages = Array.from(document.querySelectorAll('.product-stage'));
+            const stageIdx = allStages.indexOf(targetEl);
+            if (stageIdx !== -1 && stageStates[stageIdx]) {
+                stageStates[stageIdx].progress = 1;
+                stageStates[stageIdx].phoneProgress = 1;
+                stageStates[stageIdx].infoProgress = 1;
+            }
         
-                    const phoneEl = targetEl.querySelector('.stage-phone');
-                    const infoEl = targetEl.querySelector('.stage-info');
-                    if (phoneEl) phoneEl.style.opacity = '1';
-                    if (infoEl) infoEl.style.opacity = '1';
+            const phoneEl = targetEl.querySelector('.stage-phone');
+            const infoEl = targetEl.querySelector('.stage-info');
+            if (phoneEl) {
+                phoneEl.style.opacity = '1';
+                phoneEl.style.transform = 'none';
+            }
+            if (infoEl) {
+                infoEl.style.opacity = '1';
+                infoEl.style.transform = 'none';
+            }
+        
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const headerOffset = 112;
+                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerOffset;
+                    window.scrollTo({
+                        top: Math.max(0, targetTop),
+                        behavior: 'smooth'
+                    });
         
                     targetEl.classList.add('ring-2', 'ring-brand-accent', 'rounded-3xl', 'transition-all');
                     setTimeout(() => {
                         targetEl.classList.remove('ring-2', 'ring-brand-accent');
                     }, 2000);
-                }, 150);
-            }
+                });
+            });
         }
 
         function openCheckoutModal() {
