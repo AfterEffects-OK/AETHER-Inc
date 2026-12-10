@@ -2072,8 +2072,7 @@
                 const colorName = currentColor.name[currentLang];
                 const isLeft = product.entryDirection === 'left';
 
-                return `
-                <div class="product-stage relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-16" data-direction="${product.entryDirection}">
+                return ` <div id="model-${product.id}" class="product-stage relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-16" data-direction="${product.entryDirection}">
 
                     <div class="stage-bg-word scrub-layer absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-0 whitespace-nowrap">
                         <span class="text-[18vw] lg:text-[14rem] font-black tracking-tighter text-stroke-subtle uppercase">
@@ -2915,6 +2914,28 @@
             });
         }
 
+        function scrollToTargetModel() {
+            const hash = window.location.hash; // 例: "#model-aether-x-pro"
+            if (!hash || legalPagesData[hash.replace('#', '')]) return;
+
+            const targetEl = document.querySelector(hash);
+            if (targetEl) {
+                setTimeout(() => {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    const phoneEl = targetEl.querySelector('.stage-phone');
+                    const infoEl = targetEl.querySelector('.stage-info');
+                    if (phoneEl) phoneEl.style.opacity = '1';
+                    if (infoEl) infoEl.style.opacity = '1';
+
+                    targetEl.classList.add('ring-2', 'ring-brand-accent', 'rounded-3xl', 'transition-all');
+                    setTimeout(() => {
+                        targetEl.classList.remove('ring-2', 'ring-brand-accent');
+                    }, 2000);
+                }, 150);
+            }
+        }
+
         function openCheckoutModal() {
             closeCart();
             const modal = document.getElementById('checkout-modal');
@@ -2991,6 +3012,9 @@
             } else {
                 pageView.classList.add('hidden');
                 document.body.style.overflow = '';
+                if (window.location.hash) {
+                    scrollToTargetModel();
+                }
             }
         }
 
@@ -3040,6 +3064,8 @@
             const initialHash = window.location.hash.replace('#', '');
             if (legalPagesData[initialHash]) {
                 openLegalPage(null, initialHash);
+            } else if (window.location.hash) {
+                scrollToTargetModel();
             }
 
             // バッジ5のみ「回転＋拡大＋位置移動」を発動
