@@ -11,7 +11,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
+
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -51,23 +61,9 @@
             border: 1px solid rgba(255, 255, 255, 0.14);
         }
 
-        /* 3D空間と遠近法 */
-        .perspective-stage {
-            perspective: 750px;
-            perspective-origin: 50% 50%;
-            transform-style: preserve-3d;
-        }
-        .preserve-3d {
-            transform-style: preserve-3d;
-        }
-        .backface-hidden {
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-        }
-
         /* スマートフォンモックアップの立体感と光沢 */
         .phone-frame {
-            box-shadow: 
+            box-shadow:
                 0 35px 70px -15px rgba(0, 0, 0, 0.85),
                 inset 0 0 0 2px rgba(255, 255, 255, 0.25);
             transition: background-color 0.45s ease, box-shadow 0.4s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -83,35 +79,14 @@
             animation: colorPulse 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* 全周チタニウム側面セグメント（厚み28px）の金属質感 */
-        .chassis-segment {
-            position: absolute;
-            background: linear-gradient(180deg, #b5b0a8 0%, #6b6760 20%, #d4cfc5 50%, #524f4a 80%, #9e9990 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.65);
-            backface-visibility: visible;
-            -webkit-backface-visibility: visible;
-            transform-style: preserve-3d;
-            will-change: transform, filter;
-        }
-
-        /* カメラアイランドの側面壁 */
-        .camera-island-wall {
-            background: linear-gradient(135deg, #8f8b83 0%, #43403c 50%, #75716a 100%);
-            box-shadow: inset 0 0 3px rgba(255, 255, 255, 0.35);
-        }
-
-        /* 多層3Dカメラレンズの金属削り出しリング */
+        /* 多層3Dカメラレンズの金属削り出しリング（テクノロジー紹介セクション用） */
         .lens-bezel-metal {
             background: conic-gradient(from 45deg, #d6d3cd, #57534e, #e7e5e4, #44403c, #d6d3cd);
-            box-shadow: 
+            box-shadow:
                 0 6px 12px rgba(0, 0, 0, 0.85),
                 inset 0 1px 2px rgba(255, 255, 255, 0.7);
         }
-        .lens-step-ring {
-            background: conic-gradient(from 135deg, #3f3f46, #a1a1aa, #18181b, #71717a, #3f3f46);
-            box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.9);
-        }
-        
+
         /* 背景の巨大タイポグラフィ用アウトライン */
         .text-stroke-subtle {
             -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
@@ -127,39 +102,12 @@
         .animate-float-2 { animation: floatSlow 5.2s ease-in-out 1s infinite; }
         .animate-float-3 { animation: floatSlow 4.8s ease-in-out 2s infinite; }
 
-        /* チタニウム側面強調ハイライト */
-        .titanium-chassis-highlight .chassis-segment {
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(251, 191, 36, 0.45);
-        }
-
-        /* 背面ロゴ文字の金属テクスチャ */
-        .metal-emblem-letter {
-            background-image:
-                repeating-linear-gradient(
-                    115deg,
-                    rgba(255, 255, 255, 0.22) 0px,
-                    rgba(255, 255, 255, 0.22) 1px,
-                    rgba(0, 0, 0, 0.14) 1px,
-                    rgba(0, 0, 0, 0.14) 2px
-                ),
-                linear-gradient(
-                    135deg,
-                    #ffffff 0%,
-                    #f5f4f0 16%,
-                    #4a4742 33%,
-                    #ffffff 46%,
-                    #c7c2b8 58%,
-                    #2f2d2a 76%,
-                    #e5e2dc 90%,
-                    #8c877e 100%
-                );
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.35);
-            filter:
-                drop-shadow(0 -0.6px 0 rgba(18, 17, 15, 0.85))
-                drop-shadow(0 0.6px 0 rgba(255, 255, 255, 0.45));
+        /* Three.js キャンバスコンテナ */
+        #hero-three-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: pan-y;
         }
 
         /* カスタムスクロールバー */
@@ -242,7 +190,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 relative w-full">
             <div data-parallax-speed="-0.08" class="scrub-layer">
                 <p class="text-brand-accent font-semibold tracking-widest uppercase text-xs sm:text-sm mb-3">
-                    NEW RELEASE — 3D INTERACTIVE HARDWARE
+                    NEW RELEASE — WEBGL 3D HARDWARE
                 </p>
                 <h1 class="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-gray-500">
                     AETHER X Pro
@@ -254,7 +202,7 @@
 
             <!-- 3Dスマートフォン＆特徴アピールフロートバッジステージ -->
             <div class="relative max-w-5xl mx-auto mt-4 pt-4 pb-8">
-                
+
                 <!-- バッジ 1 (左上): A19 Pro チップ -->
                 <div data-parallax-speed="-0.22" class="scrub-layer hidden md:block absolute left-2 lg:left-8 top-4 z-20">
                     <div class="animate-float-1 glass-card px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3.5 border border-white/15 hover:border-brand-accent/50 transition-colors">
@@ -391,123 +339,14 @@
                     <span class="glass-card px-3 py-2 rounded-full text-[11px] text-gray-200">6.9" 120Hz OLED</span>
                 </div>
 
-                <!-- 遠近法ステージ -->
-                <div class="perspective-stage mx-auto w-72 sm:w-80 md:w-88 aspect-[9/19]">
-                    <div id="hero-phone-wrapper" class="w-full h-full preserve-3d cursor-pointer" title="クリックでも表裏を切り替えられます">
-                        
-                        <div id="hero-phone-flipper" class="w-full h-full relative preserve-3d" style="transform-origin: 50% 50% 0px;">
-                            
-                            <!-- 全周ラウンドコーナー対応 3D側面チタニウムバンド＆多層インナーコア -->
-                            <div id="hero-chassis-ring" class="absolute inset-0 w-full h-full preserve-3d pointer-events-none"></div>
-
-                            <!-- 隙間・透け防止用チタニウムインナーコア層 -->
-                            <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#7a766f] via-[#4a4742] to-[#2e2c29] border border-stone-400/40 pointer-events-none" style="transform: translateZ(10px);"></div>
-                            <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#8c877e] via-[#57534e] to-[#363430] border border-stone-400/40 pointer-events-none" style="transform: translateZ(5px);"></div>
-                            <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#9a958c] via-[#635f59] to-[#3f3c38] border border-stone-400/40 pointer-events-none" style="transform: translateZ(0px);"></div>
-                            <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#8c877e] via-[#57534e] to-[#363430] border border-stone-400/40 pointer-events-none" style="transform: translateZ(-5px);"></div>
-                            <div class="absolute inset-[1px] rounded-[45px] bg-gradient-to-b from-[#7a766f] via-[#4a4742] to-[#2e2c29] border border-stone-400/40 pointer-events-none" style="transform: translateZ(-10px);"></div>
-
-                            <!-- 【表面】フロントディスプレイ側 -->
-                            <div class="absolute inset-0 w-full h-full backface-hidden rounded-[46px] bg-gradient-to-b from-[#3a3835] via-[#242321] to-[#141416] p-3 phone-frame border border-stone-400/50"
-                                 style="transform: translateZ(14px);">
-                                
-                                <div class="absolute top-6 left-1/2 -translate-x-1/2 w-28 h-7 bg-black rounded-full z-20 flex items-center justify-between px-3">
-                                    <div class="w-2.5 h-2.5 rounded-full bg-indigo-950 border border-indigo-500/30"></div>
-                                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                                </div>
-                                
-                                <div class="w-full h-full rounded-[36px] overflow-hidden relative bg-black flex flex-col justify-between p-6">
-                                    <div class="absolute inset-0 bg-gradient-to-br from-blue-900/60 via-black to-amber-900/40"></div>
-                                    <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-gradient-to-tr from-cyan-500/40 to-purple-600/40 blur-2xl animate-pulse"></div>
-                                    
-                                    <div class="relative z-10 mt-10 text-left">
-                                        <span class="text-xs text-gray-400 tracking-widest uppercase">120Hz ProMotion</span>
-                                        <h3 class="text-2xl font-semibold text-white mt-1">Super Retina<br>XDR Display</h3>
-                                    </div>
-
-                                    <div class="relative z-10 flex justify-center mb-1">
-                                        <div class="w-28 h-1 rounded-full bg-white/45"></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 【裏面】マットチタニウム背面パネル＆立体3Dカメラモジュール -->
-                            <div class="absolute inset-0 w-full h-full backface-hidden rounded-[46px] bg-gradient-to-br from-[#6d6963] via-[#53504b] to-[#383633] p-5 phone-frame border-2 border-stone-400/50 flex flex-col justify-between preserve-3d"
-                                 style="transform: rotateY(180deg) translateZ(14px);">
-                                <div class="absolute inset-0 rounded-[44px] bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.16),transparent_60%)] pointer-events-none"></div>
-
-                                <div id="hero-camera-bump" class="relative w-36 h-36 sm:w-40 sm:h-40 preserve-3d transition-shadow duration-500"
-                                     style="transform: translateZ(7px);">
-                                    
-                                    <div class="absolute top-6 bottom-6 right-0 w-[7px] camera-island-wall"
-                                         style="transform: translateX(3.5px) rotateY(90deg) translateZ(-3.5px);"></div>
-                                    <div class="absolute top-6 bottom-6 left-0 w-[7px] camera-island-wall"
-                                         style="transform: translateX(-3.5px) rotateY(-90deg) translateZ(-3.5px);"></div>
-                                    <div class="absolute left-6 right-6 top-0 h-[7px] camera-island-wall"
-                                         style="transform: translateY(-3.5px) rotateX(-90deg) translateZ(-3.5px);"></div>
-                                    <div class="absolute left-6 right-6 bottom-0 h-[7px] camera-island-wall"
-                                         style="transform: translateY(3.5px) rotateX(90deg) translateZ(-3.5px);"></div>
-
-                                    <div class="absolute inset-0 rounded-[2.1rem] bg-gradient-to-br from-[#4d4a45] via-[#34322f] to-[#232120] border border-stone-300/40 shadow-[0_14px_28px_rgba(0,0,0,0.85)] preserve-3d">
-                                        <div class="absolute inset-0 rounded-[2.1rem] bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none"></div>
-
-                                        <!-- レンズ 1 -->
-                                        <div class="absolute top-2.5 left-2.5 w-14 h-14 sm:w-15 sm:h-15 preserve-3d">
-                                            <div class="absolute inset-0 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(0,0,0,0.95)]" style="transform: translateZ(2px);"></div>
-                                            <div class="absolute inset-0 rounded-full lens-bezel-metal p-[3px]" style="transform: translateZ(6px);">
-                                                <div class="w-full h-full rounded-full lens-step-ring"></div>
-                                            </div>
-                                            <div class="absolute inset-[4px] rounded-full bg-zinc-900 border border-stone-400/50" style="transform: translateZ(10px);"></div>
-                                            <div class="absolute inset-[7px] rounded-full bg-gradient-to-br from-blue-950 via-slate-950 to-black flex items-center justify-center overflow-hidden border border-cyan-400/35" style="transform: translateZ(14px);">
-                                                <div class="w-5 h-5 rounded-full bg-indigo-950/90 border border-sky-400/50 shadow-inner"></div>
-                                                <div class="absolute top-1.5 left-2 w-2.5 h-1.5 rounded-full bg-white/55 -rotate-25"></div>
-                                                <div class="absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full bg-cyan-300/40"></div>
-                                            </div>
-                                        </div>
-
-                                        <!-- レンズ 2 -->
-                                        <div class="absolute bottom-2.5 left-2.5 w-14 h-14 sm:w-15 sm:h-15 preserve-3d">
-                                            <div class="absolute inset-0 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(0,0,0,0.95)]" style="transform: translateZ(2px);"></div>
-                                            <div class="absolute inset-0 rounded-full lens-bezel-metal p-[3px]" style="transform: translateZ(6px);">
-                                                <div class="w-full h-full rounded-full lens-step-ring"></div>
-                                            </div>
-                                            <div class="absolute inset-[4px] rounded-full bg-zinc-900 border border-stone-400/50" style="transform: translateZ(10px);"></div>
-                                            <div class="absolute inset-[7px] rounded-full bg-gradient-to-br from-blue-950 via-slate-950 to-black flex items-center justify-center overflow-hidden border border-cyan-400/35" style="transform: translateZ(14px);">
-                                                <div class="w-5 h-5 rounded-full bg-indigo-950/90 border border-sky-400/50 shadow-inner"></div>
-                                                <div class="absolute top-1.5 left-2 w-2.5 h-1.5 rounded-full bg-white/55 -rotate-25"></div>
-                                                <div class="absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full bg-purple-300/40"></div>
-                                            </div>
-                                        </div>
-
-                                        <!-- レンズ 3 -->
-                                        <div class="absolute top-1/2 -translate-y-1/2 right-2.5 w-14 h-14 sm:w-15 sm:h-15 preserve-3d">
-                                            <div class="absolute inset-0 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(0,0,0,0.95)]" style="transform: translateZ(2px);"></div>
-                                            <div class="absolute inset-0 rounded-full lens-bezel-metal p-[3px]" style="transform: translateZ(6px);">
-                                                <div class="w-full h-full rounded-full lens-step-ring"></div>
-                                            </div>
-                                            <div class="absolute inset-[4px] rounded-full bg-zinc-900 border border-stone-400/50" style="transform: translateZ(10px);"></div>
-                                            <div class="absolute inset-[7px] rounded-full bg-gradient-to-br from-slate-900 via-zinc-950 to-black flex items-center justify-center overflow-hidden border border-cyan-400/35" style="transform: translateZ(14px);">
-                                                <div class="w-5 h-3.5 rounded-sm bg-blue-950 border border-sky-400/60"></div>
-                                                <div class="absolute top-1.5 left-2 w-2.5 h-1.5 rounded-full bg-white/55 -rotate-25"></div>
-                                            </div>
-                                        </div>
-
-                                        <div class="absolute top-3.5 right-6 w-4 h-4 rounded-full bg-amber-100 border-2 border-stone-400 shadow-inner" style="transform: translateZ(3px);"></div>
-                                        <div class="absolute bottom-3.5 right-6 w-4 h-4 rounded-full bg-zinc-950 border-2 border-stone-500" style="transform: translateZ(3px);"></div>
-                                    </div>
-                                </div>
-
-                                <div class="my-auto flex flex-col items-center justify-center z-10">
-                                    <div class="w-14 h-14 rounded-full border border-white/15 bg-white/5 flex items-center justify-center shadow-inner">
-                                        <span class="text-2xl font-black tracking-tighter metal-emblem-letter select-none">Æ</span>
-                                    </div>
-                                </div>
-
-                                <div class="h-4"></div>
-                            </div>
-
-                        </div>
+                <!-- Three.js 本格3Dスマートフォンステージ -->
+                <div class="mx-auto w-72 sm:w-80 md:w-96 h-[460px] sm:h-[520px] md:h-[560px] relative flex flex-col items-center justify-center">
+                    <div id="hero-phone-wrapper" class="w-full h-full relative cursor-grab active:cursor-grabbing" title="ドラッグで360度回転・クリックで表裏切替">
+                        <div id="hero-three-container" class="w-full h-full"></div>
                     </div>
+                    <p data-i18n="threeHint" class="text-[11px] text-gray-400 mt-1 tracking-wide">
+                        ドラッグで自由回転・ホイールでズーム・クリックで表裏切替
+                    </p>
                 </div>
             </div>
         </div>
@@ -538,7 +377,7 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-28 sm:space-y-36 relative z-10">
-            
+
             <!-- 特徴 1: カメラシステム -->
             <div class="scrub-feature-row grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center" data-direction="left">
                 <div class="lg:col-span-6 scrub-media">
@@ -954,7 +793,373 @@
         </div>
     </div>
 
-    <!-- JavaScript ロジック -->
+    <!-- Three.js 3Dスマートフォンモデル構築＆制御 -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+        let currentViewMode = 'front';
+        let targetYaw = 0.24;
+        let userYawOffset = 0;
+        let userPitchOffset = 0;
+
+        window.setHeroPhoneViewThree = function (mode) {
+            currentViewMode = mode;
+            userYawOffset = 0;
+            userPitchOffset = 0;
+            if (mode === 'back') {
+                targetYaw = Math.PI - 0.22;
+            } else if (mode === 'side') {
+                targetYaw = Math.PI * 0.46;
+            } else {
+                targetYaw = 0.24;
+            }
+        };
+
+        window.toggleHeroPhoneFlipThree = function () {
+            if (currentViewMode === 'front') {
+                window.setHeroPhoneViewThree('back');
+            } else {
+                window.setHeroPhoneViewThree('front');
+            }
+        };
+
+        const container = document.getElementById('hero-three-container');
+        if (container) {
+            const scene = new THREE.Scene();
+
+            const width = Math.max(container.clientWidth, 280);
+            const height = Math.max(container.clientHeight, 360);
+            const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+            camera.position.set(0, 0.2, 8.2);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.enablePan = false;
+            controls.minDistance = 5.2;
+            controls.maxDistance = 13.5;
+
+            // スタジオライティング
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+            keyLight.position.set(5, 8, 7);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x2997ff, 1.8);
+            rimLight.position.set(-7, 3, -5);
+            scene.add(rimLight);
+
+            const warmAccentLight = new THREE.DirectionalLight(0xfbbf24, 0.9);
+            warmAccentLight.position.set(6, -3, -4);
+            scene.add(warmAccentLight);
+
+            // 3Dスマホグループ
+            const phoneGroup = new THREE.Group();
+            scene.add(phoneGroup);
+
+            // マテリアル群
+            const titaniumFrameMat = new THREE.MeshStandardMaterial({
+                color: 0x8f8a82,
+                metalness: 0.88,
+                roughness: 0.24
+            });
+
+            const buttonMat = new THREE.MeshStandardMaterial({
+                color: 0xb8b3aa,
+                metalness: 0.92,
+                roughness: 0.2
+            });
+
+            const backGlassMat = new THREE.MeshPhysicalMaterial({
+                color: 0x3b3936,
+                metalness: 0.12,
+                roughness: 0.22,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.08
+            });
+
+            const cameraIslandMat = new THREE.MeshPhysicalMaterial({
+                color: 0x2c2a28,
+                metalness: 0.35,
+                roughness: 0.2,
+                clearcoat: 1.0
+            });
+
+            const bezelMetalMat = new THREE.MeshStandardMaterial({
+                color: 0xd4d0c8,
+                metalness: 0.95,
+                roughness: 0.16
+            });
+
+            const lensGlassMat = new THREE.MeshPhysicalMaterial({
+                color: 0x061229,
+                metalness: 0.25,
+                roughness: 0.04,
+                clearcoat: 1.0,
+                ior: 1.65
+            });
+
+            // 本体チタニウムフレーム
+            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 6, 0.28);
+            const bodyMesh = new THREE.Mesh(bodyGeo, titaniumFrameMat);
+            bodyMesh.castShadow = true;
+            bodyMesh.receiveShadow = true;
+            phoneGroup.add(bodyMesh);
+
+            // 背面ガラスパネル
+            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 6, 0.25);
+            const backMesh = new THREE.Mesh(backGeo, backGlassMat);
+            backMesh.position.z = -0.118;
+            phoneGroup.add(backMesh);
+
+            // 背面Æエンブレム（Canvasテクスチャ）
+            const emblemCanvas = document.createElement('canvas');
+            emblemCanvas.width = 256;
+            emblemCanvas.height = 256;
+            const eCtx = emblemCanvas.getContext('2d');
+            eCtx.clearRect(0, 0, 256, 256);
+            eCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            eCtx.lineWidth = 6;
+            eCtx.beginPath();
+            eCtx.arc(128, 128, 108, 0, Math.PI * 2);
+            eCtx.stroke();
+            eCtx.fillStyle = 'rgba(245, 245, 247, 0.72)';
+            eCtx.font = '900 112px Inter, sans-serif';
+            eCtx.textAlign = 'center';
+            eCtx.textBaseline = 'middle';
+            eCtx.fillText('Æ', 128, 134);
+
+            const emblemTex = new THREE.CanvasTexture(emblemCanvas);
+            const emblemPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.75, 0.75),
+                new THREE.MeshStandardMaterial({
+                    map: emblemTex,
+                    transparent: true,
+                    metalness: 0.8,
+                    roughness: 0.25
+                })
+            );
+            emblemPlane.rotation.y = Math.PI;
+            emblemPlane.position.set(0, -0.35, -0.132);
+            phoneGroup.add(emblemPlane);
+
+            // フロントディスプレイ（Canvas UI描画）
+            const screenCanvas = document.createElement('canvas');
+            screenCanvas.width = 512;
+            screenCanvas.height = 1024;
+            const ctx = screenCanvas.getContext('2d');
+
+            function drawScreenTexture(lang = 'ja') {
+                const grad = ctx.createLinearGradient(0, 0, 512, 1024);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(0.45, '#1d4ed8');
+                grad.addColorStop(1, '#09090b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 512, 1024);
+
+                // オーラグロウ円
+                const aura = ctx.createRadialGradient(256, 420, 20, 256, 420, 240);
+                aura.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+                aura.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = aura;
+                ctx.fillRect(0, 0, 512, 1024);
+
+                // Dynamic Island
+                ctx.fillStyle = '#050507';
+                ctx.beginPath();
+                ctx.roundRect(166, 46, 180, 44, 22);
+                ctx.fill();
+
+                // 時刻 & ラベル
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 116px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('09:41', 256, 225);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                ctx.font = '600 26px Inter, sans-serif';
+                ctx.fillText('AETHER X PRO • 120Hz', 256, 275);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.font = '500 22px Inter, sans-serif';
+                ctx.fillText(lang === 'en' ? 'SUPER RETINA XDR OLED' : 'SUPER RETINA XDR ディスプレイ', 256, 890);
+
+                // ホームバー
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.beginPath();
+                ctx.roundRect(176, 976, 160, 8, 4);
+                ctx.fill();
+            }
+
+            drawScreenTexture('ja');
+            const screenTexture = new THREE.CanvasTexture(screenCanvas);
+            screenTexture.colorSpace = THREE.SRGBColorSpace;
+
+            window.updateThreeScreenLang = function (lang) {
+                drawScreenTexture(lang);
+                screenTexture.needsUpdate = true;
+            };
+
+            const screenGeo = new RoundedBoxGeometry(1.98, 4.2, 0.015, 6, 0.24);
+            const screenMat = new THREE.MeshStandardMaterial({
+                map: screenTexture,
+                roughness: 0.12,
+                metalness: 0.08,
+                emissive: 0x1e3a8a,
+                emissiveMap: screenTexture,
+                emissiveIntensity: 0.35
+            });
+            const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+            screenMesh.position.z = 0.118;
+            phoneGroup.add(screenMesh);
+
+            // カメラアイランド（背面左上）
+            const islandGeo = new RoundedBoxGeometry(0.96, 1.0, 0.08, 5, 0.2);
+            const islandMesh = new THREE.Mesh(islandGeo, cameraIslandMat);
+            islandMesh.position.set(0.45, 1.48, -0.155);
+            phoneGroup.add(islandMesh);
+
+            // 3眼カメラレンズ群
+            const lensCoords = [
+                [0.64, 1.69, -0.195],
+                [0.64, 1.27, -0.195],
+                [0.25, 1.48, -0.195]
+            ];
+
+            lensCoords.forEach(([x, y, z]) => {
+                const ringMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.18, 0.18, 0.055, 32),
+                    bezelMetalMat
+                );
+                ringMesh.rotation.x = Math.PI / 2;
+                ringMesh.position.set(x, y, z);
+                phoneGroup.add(ringMesh);
+
+                const glassMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.14, 0.14, 0.062, 32),
+                    lensGlassMat
+                );
+                glassMesh.rotation.x = Math.PI / 2;
+                glassMesh.position.set(x, y, z - 0.002);
+                phoneGroup.add(glassMesh);
+            });
+
+            // フラッシュ＆LiDAR
+            const flashMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.045, 0.045, 0.02, 20),
+                new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xfde68a, emissiveIntensity: 0.4 })
+            );
+            flashMesh.rotation.x = Math.PI / 2;
+            flashMesh.position.set(0.25, 1.82, -0.195);
+            phoneGroup.add(flashMesh);
+
+            const lidarMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.055, 0.055, 0.02, 24),
+                new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.7, roughness: 0.2 })
+            );
+            lidarMesh.rotation.x = Math.PI / 2;
+            lidarMesh.position.set(0.25, 1.14, -0.195);
+            phoneGroup.add(lidarMesh);
+
+            // 側面物理ボタン（右：電源ボタン、左：アクションボタン・音量ボタン）
+            const powerBtn = new THREE.Mesh(
+                new RoundedBoxGeometry(0.045, 0.56, 0.05, 3, 0.015),
+                buttonMat
+            );
+            powerBtn.position.set(1.08, 0.55, 0);
+            phoneGroup.add(powerBtn);
+
+            const actionBtn = new THREE.Mesh(
+                new RoundedBoxGeometry(0.045, 0.24, 0.05, 3, 0.015),
+                buttonMat
+            );
+            actionBtn.position.set(-1.08, 1.25, 0);
+            phoneGroup.add(actionBtn);
+
+            const volUpBtn = new THREE.Mesh(
+                new RoundedBoxGeometry(0.045, 0.42, 0.05, 3, 0.015),
+                buttonMat
+            );
+            volUpBtn.position.set(-1.08, 0.72, 0);
+            phoneGroup.add(volUpBtn);
+
+            const volDownBtn = new THREE.Mesh(
+                new RoundedBoxGeometry(0.045, 0.42, 0.05, 3, 0.015),
+                buttonMat
+            );
+            volDownBtn.position.set(-1.08, 0.18, 0);
+            phoneGroup.add(volDownBtn);
+
+            // ポインター操作でクリック反転とドラッグ追従を両立
+            let pointerDownPos = { x: 0, y: 0 };
+            let isDragging = false;
+
+            renderer.domElement.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+                isDragging = false;
+            });
+
+            renderer.domElement.addEventListener('pointermove', (e) => {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) {
+                    isDragging = true;
+                }
+            });
+
+            renderer.domElement.addEventListener('pointerup', (e) => {
+                if (!isDragging && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) <= 6) {
+                    window.toggleHeroPhoneFlipThree();
+                }
+            });
+
+            // 初期角度
+            phoneGroup.rotation.y = targetYaw;
+            phoneGroup.rotation.x = 0.08;
+
+            const clock = new THREE.Clock();
+
+            function animateThree() {
+                requestAnimationFrame(animateThree);
+                const elapsed = clock.getElapsedTime();
+
+                const idleBobY = Math.sin(elapsed * 1.4) * 0.08;
+                const idleTiltX = Math.cos(elapsed * 1.1) * 0.04 + 0.06;
+                const subtleYaw = currentViewMode === 'front' ? Math.sin(elapsed * 0.8) * 0.12 : 0;
+
+                const desiredYaw = targetYaw + subtleYaw + userYawOffset;
+                phoneGroup.rotation.y += (desiredYaw - phoneGroup.rotation.y) * 0.085;
+                phoneGroup.rotation.x += (idleTiltX + userPitchOffset - phoneGroup.rotation.x) * 0.085;
+                phoneGroup.position.y = idleBobY;
+
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animateThree();
+
+            window.addEventListener('resize', () => {
+                const w = Math.max(container.clientWidth, 280);
+                const h = Math.max(container.clientHeight, 360);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+        }
+    </script>
+
+    <!-- ストアUI・多言語・スクロールエンジン -->
     <script>
         let currentLang = 'ja';
         let activeLegalKey = 'privacy';
@@ -986,6 +1191,7 @@
                 mobileCamBtn: '48MP カメラ（背面表示）',
                 mobileTitBtn: 'グレード5 チタニウム（側面表示）',
                 mobileBatPill: '最大32時間バッテリー',
+                threeHint: 'ドラッグで自由回転・ホイールでズーム・クリックで表裏切替',
                 lineupHeadingHtml: '<span class="inline-block">あなたの日常を解き放つ、</span><span class="inline-block">4つのフラッグシップ。</span>',
                 lineupSubcopyHtml: '<span class="inline-block">洗練されたチタニウムデザインと</span><span class="inline-block">圧倒的なパフォーマンス。</span><span class="inline-block">あなたのスタイルに</span><span class="inline-block">完璧にフィットする一台をお選びください。</span>',
                 selectColorLabel: 'カラーを選択',
@@ -1076,6 +1282,7 @@
                 mobileCamBtn: '48MP Camera (Rear View)',
                 mobileTitBtn: 'Grade 5 Titanium (Side View)',
                 mobileBatPill: 'Up to 32H Battery',
+                threeHint: 'Drag to orbit • Scroll to zoom • Click to flip front/back',
                 lineupHeadingHtml: '<span class="inline-block">Unleash your everyday with </span><span class="inline-block">four flagship models.</span>',
                 lineupSubcopyHtml: '<span class="inline-block">Refined titanium craftsmanship meets </span><span class="inline-block">breakthrough performance. </span><span class="inline-block">Choose the model that fits </span><span class="inline-block">your style seamlessly.</span>',
                 selectColorLabel: 'Select Finish',
@@ -1278,213 +1485,12 @@
         });
 
         let heroViewMode = 'front';
-        let targetFlipAngleY = 0;
-        let smoothFlipAngleY = 0;
-        let targetSideTiltX = 0;
-        let smoothSideTiltX = 0;
-        let targetSideTiltZ = 0;
-        let smoothSideTiltZ = 0;
 
         function setHeroPhoneView(mode) {
             heroViewMode = mode;
-            const chassisRing = document.getElementById('hero-chassis-ring');
-
-            if (mode === 'back') {
-                targetFlipAngleY = 180;
-                targetSideTiltX = 0;
-                targetSideTiltZ = 0;
-            } else if (mode === 'side') {
-                targetFlipAngleY = 58;
-                targetSideTiltX = 0;
-                targetSideTiltZ = 0;
-            } else {
-                targetFlipAngleY = 0;
-                targetSideTiltX = 0;
-                targetSideTiltZ = 0;
+            if (typeof window.setHeroPhoneViewThree === 'function') {
+                window.setHeroPhoneViewThree(mode);
             }
-
-            if (chassisRing) {
-                chassisRing.classList.toggle('titanium-chassis-highlight', mode === 'side');
-            }
-        }
-
-        let chassisSegmentsData = [];
-
-        function buildHeroChassisRing() {
-            const container = document.getElementById('hero-chassis-ring');
-            if (!container) return;
-
-            const W = container.offsetWidth;
-            const H = container.offsetHeight;
-            if (W === 0 || H === 0) return;
-
-            container.innerHTML = '';
-            chassisSegmentsData = [];
-
-            const depth = 28.4;
-            const R = 46;
-            const cornerSteps = 22;
-            const points = [];
-
-            const topSteps = 12;
-            for (let i = 0; i < topSteps; i++) {
-                const t = i / topSteps;
-                points.push({ x: R + t * (W - 2 * R), y: 0, nx: 0, ny: -1 });
-            }
-
-            for (let i = 0; i < cornerSteps; i++) {
-                const a = -Math.PI / 2 + (i / cornerSteps) * (Math.PI / 2);
-                points.push({
-                    x: (W - R) + R * Math.cos(a),
-                    y: R + R * Math.sin(a),
-                    nx: Math.cos(a),
-                    ny: Math.sin(a)
-                });
-            }
-
-            const sideSteps = 20;
-            for (let i = 0; i < sideSteps; i++) {
-                const t = i / sideSteps;
-                points.push({ x: W, y: R + t * (H - 2 * R), nx: 1, ny: 0 });
-            }
-
-            for (let i = 0; i < cornerSteps; i++) {
-                const a = (i / cornerSteps) * (Math.PI / 2);
-                points.push({
-                    x: (W - R) + R * Math.cos(a),
-                    y: (H - R) + R * Math.sin(a),
-                    nx: Math.cos(a),
-                    ny: Math.sin(a)
-                });
-            }
-
-            for (let i = 0; i < topSteps; i++) {
-                const t = i / topSteps;
-                points.push({ x: (W - R) - t * (W - 2 * R), y: H, nx: 0, ny: 1 });
-            }
-
-            for (let i = 0; i < cornerSteps; i++) {
-                const a = Math.PI / 2 + (i / cornerSteps) * (Math.PI / 2);
-                points.push({
-                    x: R + R * Math.cos(a),
-                    y: (H - R) + R * Math.sin(a),
-                    nx: Math.cos(a),
-                    ny: Math.sin(a)
-                });
-            }
-
-            for (let i = 0; i < sideSteps; i++) {
-                const t = i / sideSteps;
-                points.push({ x: 0, y: (H - R) - t * (H - 2 * R), nx: -1, ny: 0 });
-            }
-
-            for (let i = 0; i < cornerSteps; i++) {
-                const a = Math.PI + (i / cornerSteps) * (Math.PI / 2);
-                points.push({
-                    x: R + R * Math.cos(a),
-                    y: R + R * Math.sin(a),
-                    nx: Math.cos(a),
-                    ny: Math.sin(a)
-                });
-            }
-
-            const total = points.length;
-            for (let i = 0; i < total; i++) {
-                const p1 = points[i];
-                const p2 = points[(i + 1) % total];
-
-                const mx = (p1.x + p2.x) / 2;
-                const my = (p1.y + p2.y) / 2;
-                const dx = p2.x - p1.x;
-                const dy = p2.y - p1.y;
-                const segLen = Math.hypot(dx, dy) + 2.4;
-                const tangentDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-
-                const normAngle = Math.atan2(dy, dx) - Math.PI / 2;
-                const nx = Math.cos(normAngle);
-                const ny = Math.sin(normAngle);
-
-                const seg = document.createElement('div');
-                seg.className = 'chassis-segment';
-                seg.style.width = `${segLen.toFixed(2)}px`;
-                seg.style.height = `${depth}px`;
-                seg.style.left = `${(mx - segLen / 2).toFixed(2)}px`;
-                seg.style.top = `${(my - depth / 2).toFixed(2)}px`;
-                seg.style.transform = `translate3d(${(nx * 0.35).toFixed(2)}px, ${(ny * 0.35).toFixed(2)}px, 0px) rotateZ(${tangentDeg.toFixed(2)}deg) rotateX(90deg)`;
-
-                container.appendChild(seg);
-                chassisSegmentsData.push({ el: seg, nx, ny });
-            }
-
-            const addHardwareDetail = (html, transformStr, width, height, left, top) => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'absolute flex items-center justify-center preserve-3d';
-                wrapper.style.backfaceVisibility = 'visible';
-                wrapper.style.webkitBackfaceVisibility = 'visible';
-                wrapper.style.width = `${width}px`;
-                wrapper.style.height = `${height}px`;
-                wrapper.style.left = `${left}px`;
-                wrapper.style.top = `${top}px`;
-                wrapper.style.transform = transformStr;
-                wrapper.innerHTML = html;
-                container.appendChild(wrapper);
-            };
-
-            addHardwareDetail(
-                `<div class="w-full h-full flex items-center justify-between px-4">
-                    <div class="w-[3px] h-full bg-zinc-900/80"></div>
-                    <div class="w-14 h-[6px] rounded-full bg-zinc-950/75 border border-white/20 shadow-inner"></div>
-                    <div class="w-[3px] h-full bg-zinc-900/80"></div>
-                </div>`,
-                `rotateX(90deg) translateZ(0.4px)`,
-                W - 2 * R, depth, R, -depth / 2
-            );
-
-            addHardwareDetail(
-                `<div class="w-full h-full flex items-center justify-between px-4">
-                    <div class="w-[3px] h-full bg-zinc-900/80"></div>
-                    <div class="flex items-center space-x-3">
-                        <div class="flex space-x-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 shadow-inner"></span>
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 shadow-inner"></span>
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 shadow-inner"></span>
-                        </div>
-                        <div class="w-10 h-[10px] rounded-full bg-zinc-950 border border-stone-300/70 shadow-inner flex items-center justify-center">
-                            <div class="w-6 h-[2px] bg-stone-500 rounded-full"></div>
-                        </div>
-                        <div class="flex space-x-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 shadow-inner"></span>
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 shadow-inner"></span>
-                            <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 shadow-inner"></span>
-                        </div>
-                    </div>
-                    <div class="w-[3px] h-full bg-zinc-900/80"></div>
-                </div>`,
-                `rotateX(-90deg) translateZ(0.4px)`,
-                W - 2 * R, depth, R, H - depth / 2
-            );
-
-            addHardwareDetail(
-                `<div class="w-full h-full flex flex-col justify-between py-6 items-center">
-                    <div class="w-full h-[3px] bg-zinc-900/80"></div>
-                    <div class="w-[10px] h-16 rounded-full bg-gradient-to-b from-stone-200 via-stone-400 to-stone-600 border border-zinc-900/70 shadow-md" style="transform: translateZ(1.8px);"></div>
-                    <div class="w-[8px] h-11 rounded-full bg-zinc-900/85 border border-stone-300/50"></div>
-                    <div class="w-full h-[3px] bg-zinc-900/80"></div>
-                </div>`,
-                `rotateY(90deg) translateZ(0.4px)`,
-                depth, H - 2 * R, W - depth / 2, R
-            );
-
-            addHardwareDetail(
-                `<div class="w-full h-full flex flex-col justify-start pt-6 items-center space-y-4">
-                    <div class="w-full h-[3px] bg-zinc-900/80 mb-2"></div>
-                    <div class="w-[9px] h-7 rounded-full bg-gradient-to-b from-stone-200 to-stone-500 border border-zinc-900/70 shadow-md" style="transform: translateZ(1.8px);"></div>
-                    <div class="w-[9px] h-12 rounded-full bg-gradient-to-b from-stone-200 to-stone-500 border border-zinc-900/70 shadow-md" style="transform: translateZ(1.8px);"></div>
-                    <div class="w-[9px] h-12 rounded-full bg-gradient-to-b from-stone-200 to-stone-500 border border-zinc-900/70 shadow-md" style="transform: translateZ(1.8px);"></div>
-                </div>`,
-                `rotateY(-90deg) translateZ(0.4px)`,
-                depth, H - 2 * R, -depth / 2, R
-            );
         }
 
         function renderProducts() {
@@ -1498,7 +1504,7 @@
 
                 return `
                 <div class="product-stage relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-16" data-direction="${product.entryDirection}">
-                    
+
                     <div class="stage-bg-word scrub-layer absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-0 whitespace-nowrap">
                         <span class="text-[18vw] lg:text-[14rem] font-black tracking-tighter text-stroke-subtle uppercase">
                             ${product.bgWord}
@@ -1506,15 +1512,15 @@
                     </div>
 
                     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-16 items-center">
-                        
+
                         <div class="lg:col-span-6 ${isLeft ? 'lg:order-1' : 'lg:order-2'} flex justify-center">
                             <div class="stage-phone scrub-layer relative w-full max-w-md flex flex-col items-center">
                                 <div class="absolute inset-0 bg-gradient-to-tr ${product.accentGlow} rounded-full blur-3xl scale-90 pointer-events-none"></div>
-                                
-                                <div id="phone-body-${product.id}" 
+
+                                <div id="phone-body-${product.id}"
                                      class="relative w-[184px] h-[336px] sm:w-64 sm:h-auto sm:aspect-[9/19] rounded-[2.2rem] sm:rounded-[2.8rem] p-2 sm:p-2.5 phone-frame flex flex-col justify-between z-10"
                                      style="background-color: ${currentColor.hex};">
-                                    
+
                                     <div class="absolute -left-1 top-16 sm:top-24 w-1 h-6 sm:h-8 bg-white/30 rounded-l"></div>
                                     <div class="absolute -left-1 top-24 sm:top-36 w-1 h-9 sm:h-12 bg-white/30 rounded-l"></div>
                                     <div class="absolute -right-1 top-20 sm:top-32 w-1 h-11 sm:h-16 bg-white/30 rounded-r"></div>
@@ -1526,7 +1532,7 @@
 
                                     <div id="phone-screen-${product.id}" class="w-full h-full rounded-[1.8rem] sm:rounded-[2.2rem] bg-gradient-to-br ${currentColor.screenGrad} p-3.5 sm:p-5 flex flex-col justify-between relative overflow-hidden">
                                         <div class="absolute -top-20 -right-20 w-56 h-56 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
-                                        
+
                                         <div class="mt-5 sm:mt-8 text-left">
                                             <span class="text-[9px] sm:text-[10px] font-mono tracking-widest text-white/60 uppercase">${product.badge}</span>
                                             <div class="text-base sm:text-xl font-bold text-white tracking-tight mt-0.5 leading-tight">${product.name}</div>
@@ -1560,7 +1566,7 @@
                                         </div>
                                         <div class="flex items-center space-x-3.5">
                                             ${product.colors.map((c, idx) => `
-                                                <button 
+                                                <button
                                                     type="button"
                                                     onclick="selectColor('${product.id}', ${idx})"
                                                     class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 transition-all focus:outline-none ${idx === currentIdx ? 'border-brand-accent scale-110 ring-2 ring-brand-accent/40' : 'border-white/25 hover:scale-105'}"
@@ -1595,7 +1601,7 @@
                                             <span class="text-xs text-gray-400 block">${t.priceLabel}</span>
                                             <span class="text-2xl sm:text-3xl font-bold text-white">¥${product.price.toLocaleString()}</span>
                                         </div>
-                                        <button 
+                                        <button
                                             type="button"
                                             onclick="addSelectedToCart('${product.id}')"
                                             class="px-8 py-3.5 sm:py-4 rounded-full bg-brand-accent hover:bg-blue-500 text-white font-semibold text-sm sm:text-base transition-all shadow-lg shadow-brand-accent/25 active:scale-95">
@@ -1719,8 +1725,6 @@
         function initSmoothParallaxEngine() {
             const progressBar = document.getElementById('scroll-progress-bar');
             const parallaxLayers = document.querySelectorAll('[data-parallax-speed]');
-            const heroPhone = document.getElementById('hero-phone-wrapper');
-            const heroFlipper = document.getElementById('hero-phone-flipper');
             const featureRows = document.querySelectorAll('.scrub-feature-row');
 
             syncParallaxStageStates();
@@ -1735,16 +1739,12 @@
                 centerOffset: 0
             }));
 
-            function updateAnimations(now) {
-                const timeSec = (now || performance.now()) * 0.001;
+            function updateAnimations() {
                 const targetScrollY = window.scrollY;
                 smoothScrollY = lerp(smoothScrollY, targetScrollY, LERP_FACTOR);
 
                 smoothMouseX = lerp(smoothMouseX, targetMouseX, 0.08);
                 smoothMouseY = lerp(smoothMouseY, targetMouseY, 0.08);
-                smoothFlipAngleY = lerp(smoothFlipAngleY, targetFlipAngleY, 0.09);
-                smoothSideTiltX = lerp(smoothSideTiltX, targetSideTiltX, 0.09);
-                smoothSideTiltZ = lerp(smoothSideTiltZ, targetSideTiltZ, 0.09);
 
                 const winH = window.innerHeight;
                 const winW = window.innerWidth;
@@ -1777,36 +1777,6 @@
                         el.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
                     }
                 });
-
-                if (heroPhone) {
-                    const translateY = smoothScrollY * (isMobile ? -0.10 : -0.16);
-                    heroPhone.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
-                }
-
-                if (heroFlipper) {
-                    const isFrontRest = heroViewMode === 'front' && Math.abs(smoothFlipAngleY) < 2.0;
-                    const gentleIdleY = isFrontRest ? Math.sin(timeSec * 0.9) * 11 : Math.sin(timeSec * 0.9) * 3;
-                    const gentleIdleX = isFrontRest ? Math.cos(timeSec * 0.7) * 3.5 : Math.cos(timeSec * 0.7) * 1.5;
-
-                    const mouseRotY = isFrontRest && !isMobile ? smoothMouseX * 14 : (!isMobile ? smoothMouseX * 4 : 0);
-                    const mouseRotX = isFrontRest && !isMobile ? smoothMouseY * -6 : (!isMobile ? smoothMouseY * -2 : 0);
-
-                    const totalRotY = smoothFlipAngleY + gentleIdleY + mouseRotY;
-                    const totalRotX = smoothSideTiltX + gentleIdleX + mouseRotX;
-                    const rad = (totalRotY / 180) * Math.PI;
-
-                    heroFlipper.style.transform = `translateZ(-30px) rotateX(${totalRotX.toFixed(2)}deg) rotateY(${totalRotY.toFixed(2)}deg) rotateZ(${smoothSideTiltZ.toFixed(2)}deg)`;
-
-                    const sinVal = Math.sin(rad);
-                    const cosVal = Math.cos(rad);
-                    for (let i = 0; i < chassisSegmentsData.length; i++) {
-                        const seg = chassisSegmentsData[i];
-                        const worldNx = seg.nx * cosVal + sinVal * 0.45;
-                        const worldNy = -seg.ny * 0.55;
-                        const brightness = 0.88 + (worldNx * 0.30 + worldNy * 0.22);
-                        seg.el.style.filter = `brightness(${Math.max(0.58, Math.min(1.48, brightness)).toFixed(2)})`;
-                    }
-                }
 
                 const productStages = document.querySelectorAll('.product-stage');
                 if (stageStates.length !== productStages.length) {
@@ -1870,7 +1840,7 @@
                         const elementCenter = rect.top + rect.height * 0.45;
                         const startTrigger = winH * 0.92;
                         const endTrigger = winH * 0.48;
-                        
+
                         const rawProgress = (startTrigger - elementCenter) / (startTrigger - endTrigger);
                         const targetProgress = Math.min(1, Math.max(0, rawProgress));
                         const targetCenterOffset = rect.top + rect.height / 2 - winH / 2;
@@ -2321,6 +2291,10 @@
                 }
             });
 
+            if (typeof window.updateThreeScreenLang === 'function') {
+                window.updateThreeScreenLang(lang);
+            }
+
             renderProducts();
             syncParallaxStageStates();
             renderSpecsSection();
@@ -2356,7 +2330,7 @@
             const toast = document.getElementById('toast');
             document.getElementById('toast-message').textContent = message;
             toast.classList.remove('translate-y-24', 'opacity-0');
-            
+
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-24', 'opacity-0');
@@ -2489,7 +2463,6 @@
                 }
             })();
 
-            buildHeroChassisRing();
             setLanguage('ja');
             initSmoothParallaxEngine();
 
@@ -2498,13 +2471,10 @@
                 openLegalPage(null, initialHash);
             }
 
-            window.addEventListener('resize', buildHeroChassisRing);
-
             const cameraBadge = document.getElementById('camera-flip-badge');
             const mobileCameraBtn = document.getElementById('mobile-camera-flip-btn');
             const titaniumBadge = document.getElementById('titanium-side-badge');
             const mobileTitaniumBtn = document.getElementById('mobile-titanium-side-btn');
-            const heroPhoneWrapper = document.getElementById('hero-phone-wrapper');
 
             if (cameraBadge) {
                 cameraBadge.addEventListener('mouseenter', () => setHeroPhoneView('back'));
@@ -2524,10 +2494,6 @@
 
             if (mobileTitaniumBtn) {
                 mobileTitaniumBtn.addEventListener('click', () => setHeroPhoneView(heroViewMode === 'side' ? 'front' : 'side'));
-            }
-
-            if (heroPhoneWrapper) {
-                heroPhoneWrapper.addEventListener('click', () => setHeroPhoneView(heroViewMode === 'front' ? 'back' : 'front'));
             }
         });
     </script>
