@@ -1276,30 +1276,86 @@
                 ctx.fillText('Æ', 512, 1266);
                 ctx.restore();
 
-                // 6. 下部ショートカットボタン（左：ライト / 右：カメラ）
+                // 6. 下部ショートカットボタン（左：フラッシュライト / 右：カメラ — ベクターライン描画）
                 const btnRadius = 56;
                 const leftBtnX = 168;
                 const rightBtnX = 856;
                 const btnY = 1785;
 
-                [
-                    { x: leftBtnX, glyph: '⚡' },
-                    { x: rightBtnX, glyph: '📷' }
-                ].forEach((btn) => {
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+                // ボタン土台（ガラスサークル）
+                [leftBtnX, rightBtnX].forEach((cx) => {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                     ctx.beginPath();
-                    ctx.arc(btn.x, btnY, btnRadius, 0, Math.PI * 2);
+                    ctx.arc(cx, btnY, btnRadius, 0, Math.PI * 2);
                     ctx.fill();
 
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
                     ctx.lineWidth = 2;
                     ctx.stroke();
-
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = '700 38px Inter, "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(btn.glyph, btn.x, btnY + 3);
+                    ctx.restore();
                 });
+
+                // 左アイコン：フラッシュライト（ベクターライン）
+                ctx.save();
+                ctx.translate(leftBtnX, btnY);
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.94)';
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.94)';
+                ctx.lineWidth = 3.6;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                // ライト本体（上部ヘッドから下部グリップへ）
+                ctx.beginPath();
+                ctx.moveTo(-11, -18);
+                ctx.lineTo(11, -18);
+                ctx.lineTo(15, -9);
+                ctx.lineTo(10, -4);
+                ctx.lineTo(10, 17);
+                ctx.quadraticCurveTo(10, 21, 6, 21);
+                ctx.lineTo(-6, 21);
+                ctx.quadraticCurveTo(-10, 21, -10, 17);
+                ctx.lineTo(-10, -4);
+                ctx.lineTo(-15, -9);
+                ctx.closePath();
+                ctx.stroke();
+
+                // 切り替えスイッチの小さなライン
+                ctx.beginPath();
+                ctx.moveTo(0, 4);
+                ctx.lineTo(0, 11);
+                ctx.stroke();
+                ctx.restore();
+
+                // 右アイコン：カメラ（ベクターライン）
+                ctx.save();
+                ctx.translate(rightBtnX, btnY);
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.94)';
+                ctx.lineWidth = 3.6;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                // カメラボディ（角丸長方形＋上部ファインダー突起）
+                drawRoundRect(ctx, -20, -12, 40, 28, 7);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(-9, -12);
+                ctx.lineTo(-6, -18);
+                ctx.lineTo(6, -18);
+                ctx.lineTo(9, -12);
+                ctx.stroke();
+
+                // レンズ外周と中央ドット
+                ctx.beginPath();
+                ctx.arc(0, 2, 7.5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.94)';
+                ctx.beginPath();
+                ctx.arc(0, 2, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
 
                 // 7. 下部案内＆ホームバー
                 ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
