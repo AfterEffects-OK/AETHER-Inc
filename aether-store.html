@@ -809,12 +809,9 @@
         let userYawOffset = 0;
         let userPitchOffset = 0;
 
-        // カメラズーム・視点フォーカス目標状態
         const DEFAULT_CAM_POS = new THREE.Vector3(0, 0.08, 6.65);
         const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0, 0);
-        // 背面カメラアイランド（ローカル: x=0.45, y=1.48, z=-0.155）に近づく視点
-        const CAMERA_ZOOM_POS = new THREE.Vector3(0.45, 1.32, 3.35);
-        const CAMERA_ZOOM_TARGET = new THREE.Vector3(0.42, 1.42, -0.14);
+        const CAMERA_ZOOM_DISTANCE = 3.45;
 
         let desiredCamPos = DEFAULT_CAM_POS.clone();
         let desiredCamTarget = DEFAULT_CAM_TARGET.clone();
@@ -828,8 +825,6 @@
             if (mode === 'back') {
                 // 逆回転（-PI 方向）で背面カメラアイランド側へ反転
                 targetYaw = -Math.PI + 0.22;
-                desiredCamPos.copy(CAMERA_ZOOM_POS);
-                desiredCamTarget.copy(CAMERA_ZOOM_TARGET);
                 cameraFocusOffset = { x: 0, y: 0 };
             } else if (mode === 'side') {
                 targetYaw = Math.PI * 0.46;
@@ -936,7 +931,6 @@
                 ior: 1.65
             });
 
-            // 2Dの角丸長方形シェイプと押し出しジオメトリ生成ヘルパー
             function createRoundedRectShape(width, height, radius) {
                 const shape = new THREE.Shape();
                 const x = -width / 2;
@@ -1614,15 +1608,17 @@
             phoneGroup.scale.setScalar(1.00);
 
             const clock = new THREE.Clock();
+            const islandWorldPos = new THREE.Vector3();
+            const viewDirVec = new THREE.Vector3();
 
             function animateThree() {
                 requestAnimationFrame(animateThree);
                 const elapsed = clock.getElapsedTime();
 
                 const isCameraFocus = currentViewMode === 'back';
-                const idleBobY = Math.sin(elapsed * 1.4) * (isCameraFocus ? 0.025 : 0.06);
+                const idleBobY = Math.sin(elapsed * 1.4) * (isCameraFocus ? 0.02 : 0.06);
                 const idleTiltX = isCameraFocus
-                    ? Math.cos(elapsed * 1.1) * 0.02 + 0.10
+                    ? Math.cos(elapsed * 1.1) * 0.015 + 0.08
                     : Math.cos(elapsed * 1.1) * 0.04 + 0.06;
                 const subtleYaw = currentViewMode === 'front' ? Math.sin(elapsed * 0.8) * 0.12 : 0;
 
@@ -1635,7 +1631,23 @@
                 phoneGroup.position.x += (desiredPosX - phoneGroup.position.x) * 0.14;
                 phoneGroup.position.y += (desiredPosY - phoneGroup.position.y) * 0.14;
 
-                // カメラズーム・視点の滑らかな補間
+                phoneGroup.updateMatrixWorld(true);
+
+                if (isCameraFocus) {
+                    // カメラアイランドの現在ワールド座標を画面中央の注視点に追従させる
+                    islandMesh.getWorldPosition(islandWorldPos);
+                    desiredCamTarget.copy(islandWorldPos);
+
+                    // カメラの現在方向ベクトルを維持しながら、カメラアイランドから一定距離までズームイン
+                    viewDirVec.subVectors(camera.position, controls.target);
+                    if (viewDirVec.lengthSq() < 0.0001) {
+                        viewDirVec.set(0, 0, 1);
+                    } else {
+                        viewDirVec.normalize();
+                    }
+                    desiredCamPos.copy(desiredCamTarget).addScaledVector(viewDirVec, CAMERA_ZOOM_DISTANCE);
+                }
+
                 camera.position.lerp(desiredCamPos, 0.085);
                 controls.target.lerp(desiredCamTarget, 0.085);
 
