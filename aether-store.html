@@ -873,50 +873,131 @@
 
             // マテリアル群（添付画像のナチュラルチタニウム調に調整）
             const titaniumFrameMat = new THREE.MeshStandardMaterial({
-              color: 0xa6a197,
-              metalness: 0.78,
-              roughness: 0.28
+                color: 0xa6a197,
+                metalness: 0.78,
+                roughness: 0.28
             });
             const buttonMat = new THREE.MeshStandardMaterial({
-              color: 0xb8b3aa,
-              metalness: 0.85,
-              roughness: 0.22
+                color: 0xb8b3aa,
+                metalness: 0.85,
+                roughness: 0.22
             });
             const backGlassMat = new THREE.MeshPhysicalMaterial({
-              color: 0x3b3936,
-              metalness: 0.12,
-              roughness: 0.22,
-              clearcoat: 1.0,
-              clearcoatRoughness: 0.08
+                color: 0x3b3936,
+                metalness: 0.12,
+                roughness: 0.22,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.08
             });
             const cameraIslandMat = new THREE.MeshPhysicalMaterial({
-              color: 0x2c2a28,
-              metalness: 0.35,
-              roughness: 0.2,
-              clearcoat: 1.0
+                color: 0x2c2a28,
+                metalness: 0.35,
+                roughness: 0.2,
+                clearcoat: 1.0
             });
             const bezelMetalMat = new THREE.MeshStandardMaterial({
-              color: 0xd4d0c8,
-              metalness: 0.95,
-              roughness: 0.16
+                color: 0xd4d0c8,
+                metalness: 0.95,
+                roughness: 0.16
             });
             const lensGlassMat = new THREE.MeshPhysicalMaterial({
-              color: 0x061229,
-              metalness: 0.25,
-              roughness: 0.04,
-              clearcoat: 1.0,
-              ior: 1.65
+                color: 0x061229,
+                metalness: 0.25,
+                roughness: 0.04,
+                clearcoat: 1.0,
+                ior: 1.65
             });
 
-            // 本体チタニウムフレーム（4隅のカーブを 0.78 → 0.42 に弱めて引き締まったシルエットに）
-            const bodyGeo = new RoundedBoxGeometry(2.12, 4.34, 0.24, 10, 0.42);
+            // 2Dの角丸長方形シェイプと押し出しジオメトリ生成ヘルパー
+            function createRoundedRectShape(width, height, radius) {
+                const shape = new THREE.Shape();
+                const x = -width / 2;
+                const y = -height / 2;
+                const r = Math.min(radius, width / 2, height / 2);
+
+                shape.moveTo(x + r, y);
+                shape.lineTo(x + width - r, y);
+                shape.quadraticCurveTo(x + width, y, x + width, y + r);
+                shape.lineTo(x + width, y + height - r);
+                shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+                shape.lineTo(x + r, y + height);
+                shape.quadraticCurveTo(x, y + height, x, y + height - r);
+                shape.lineTo(x, y + r);
+                shape.quadraticCurveTo(x, y, x + r, y);
+                return shape;
+            }
+
+            function createExtrudedPanelGeo({
+                width,
+                height,
+                cornerRadius,
+                depth,
+                bevelSize,
+                bevelThickness,
+                bevelSegments = 10,
+                curveSegments = 32,
+                normalizeUV = false
+            }) {
+                const shape = createRoundedRectShape(width, height, cornerRadius);
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth,
+                    bevelEnabled: true,
+                    bevelSegments,
+                    steps: 1,
+                    bevelSize,
+                    bevelThickness,
+                    curveSegments
+                });
+
+                // 押し出しの中心をZ=0付近に揃えて前後配置をわかりやすくする
+                geo.translate(0, 0, -depth / 2);
+
+                if (normalizeUV) {
+                    geo.computeBoundingBox();
+                    const bbox = geo.boundingBox;
+                    const spanX = bbox.max.x - bbox.min.x || 1;
+                    const spanY = bbox.max.y - bbox.min.y || 1;
+                    const posAttr = geo.attributes.position;
+                    const uvAttr = geo.attributes.uv;
+
+                    for (let i = 0; i < posAttr.count; i++) {
+                        const vx = posAttr.getX(i);
+                        const vy = posAttr.getY(i);
+                        uvAttr.setXY(i, (vx - bbox.min.x) / spanX, (vy - bbox.min.y) / spanY);
+                    }
+                    uvAttr.needsUpdate = true;
+                }
+
+                return geo;
+            }
+
+            // 1. 本体チタニウムフレーム（正面・背面の丸みと側面エッジの押し出し丸みを統一）
+            const bodyGeo = createExtrudedPanelGeo({
+                width: 2.04,
+                height: 4.26,
+                cornerRadius: 0.40,
+                depth: 0.16,
+                bevelSize: 0.04,
+                bevelThickness: 0.04,
+                bevelSegments: 10,
+                curveSegments: 32
+            });
             const bodyMesh = new THREE.Mesh(bodyGeo, titaniumFrameMat);
             bodyMesh.castShadow = true;
             bodyMesh.receiveShadow = true;
             phoneGroup.add(bodyMesh);
-    
-            // 背面ガラスパネル（4隅のカーブを 0.72 → 0.38 に弱める）
-            const backGeo = new RoundedBoxGeometry(2.02, 4.24, 0.025, 10, 0.38);
+
+            // 2. 背面ガラスパネル（フレームの丸みに合わせた同心円状R）
+            const backGeo = createExtrudedPanelGeo({
+                width: 1.96,
+                height: 4.18,
+                cornerRadius: 0.37,
+                depth: 0.014,
+                bevelSize: 0.015,
+                bevelThickness: 0.015,
+                bevelSegments: 8,
+                curveSegments: 32
+            });
             const backMesh = new THREE.Mesh(backGeo, backGlassMat);
             backMesh.position.z = -0.118;
             phoneGroup.add(backMesh);
@@ -937,7 +1018,6 @@
             eCtx.textAlign = 'center';
             eCtx.textBaseline = 'middle';
             eCtx.fillText('Æ', 128, 134);
-
             const emblemTex = new THREE.CanvasTexture(emblemCanvas);
             const emblemPlane = new THREE.Mesh(
                 new THREE.PlaneGeometry(0.75, 0.75),
@@ -949,7 +1029,7 @@
                 })
             );
             emblemPlane.rotation.y = Math.PI;
-            emblemPlane.position.set(0, -0.35, -0.132);
+            emblemPlane.position.set(0, -0.35, -0.135);
             phoneGroup.add(emblemPlane);
 
             // フロントディスプレイ（Canvas UI描画）
@@ -1055,57 +1135,18 @@
                 screenTexture.needsUpdate = true;
             };
 
-            // 2Dの角丸長方形を押し出してフロントディスプレイを生成
-            function createRoundedRectShape(width, height, radius) {
-                const shape = new THREE.Shape();
-                const x = -width / 2;
-                const y = -height / 2;
-                const r = Math.min(radius, width / 2, height / 2);
-
-                shape.moveTo(x + r, y);
-                shape.lineTo(x + width - r, y);
-                shape.quadraticCurveTo(x + width, y, x + width, y + r);
-                shape.lineTo(x + width, y + height - r);
-                shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-                shape.lineTo(x + r, y + height);
-                shape.quadraticCurveTo(x, y + height, x, y + height - r);
-                shape.lineTo(x, y + r);
-                shape.quadraticCurveTo(x, y, x + r, y);
-                return shape;
-            }
-
-            const screenWidth = 1.92;
-            const screenHeight = 4.14;
-            const screenCornerRadius = 0.36; // 4隅のカーブを 0.62 → 0.36 に弱める
-            const screenDepth = 0.012;
-            const screenBevelSize = 0.018; // エッジの押し出し丸み
-            const screenBevelThickness = 0.018; // 前後方向のエッジ丸み厚み
-
-            const screenShape = createRoundedRectShape(screenWidth, screenHeight, screenCornerRadius);
-            const screenGeo = new THREE.ExtrudeGeometry(screenShape, {
-                depth: screenDepth,
-                bevelEnabled: true,
+            // 3. フロントディスプレイ（本体・背面と同じ押し出しR設計）
+            const screenGeo = createExtrudedPanelGeo({
+                width: 1.92,
+                height: 4.14,
+                cornerRadius: 0.36,
+                depth: 0.012,
+                bevelSize: 0.018,
+                bevelThickness: 0.018,
                 bevelSegments: 10,
-                steps: 1,
-                bevelSize: screenBevelSize,
-                bevelThickness: screenBevelThickness,
-                curveSegments: 32
+                curveSegments: 32,
+                normalizeUV: true
             });
-
-            // ExtrudeGeometry の UV を 0〜1 に正規化して CanvasTexture を正しくマッピング
-            screenGeo.computeBoundingBox();
-            const bbox = screenGeo.boundingBox;
-            const spanX = bbox.max.x - bbox.min.x || 1;
-            const spanY = bbox.max.y - bbox.min.y || 1;
-            const posAttr = screenGeo.attributes.position;
-            const uvAttr = screenGeo.attributes.uv;
-
-            for (let i = 0; i < posAttr.count; i++) {
-                const vx = posAttr.getX(i);
-                const vy = posAttr.getY(i);
-                uvAttr.setXY(i, (vx - bbox.min.x) / spanX, (vy - bbox.min.y) / spanY);
-            }
-            uvAttr.needsUpdate = true;
 
             const screenMat = new THREE.MeshStandardMaterial({
                 map: screenTexture,
@@ -1116,7 +1157,7 @@
                 emissiveIntensity: 0.45
             });
             const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-            screenMesh.position.z = 0.106;
+            screenMesh.position.z = 0.118;
             phoneGroup.add(screenMesh);
 
             // カメラアイランド（背面左上）
