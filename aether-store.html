@@ -1137,9 +1137,33 @@
                 c.closePath();
             }
 
+            function formatCurrentLockScreenTime(now = new Date()) {
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+
+            function formatCurrentLockScreenDate(lang = 'ja', now = new Date()) {
+                if (lang === 'en') {
+                    return new Intl.DateTimeFormat('en-US', {
+                        weekday: 'long',
+                        month: 'short',
+                        day: 'numeric'
+                    }).format(now);
+                }
+                return new Intl.DateTimeFormat('ja-JP', {
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'long'
+                }).format(now);
+            }
+
             function drawScreenTexture(lang = 'ja') {
                 if (!ctx) return;
                 const isEn = lang === 'en';
+                const now = new Date();
+                const currentTimeStr = formatCurrentLockScreenTime(now);
+                const currentDateStr = formatCurrentLockScreenDate(lang, now);
 
                 // 1. 待ち受け壁紙グラデーション（チタニウム×ディープオーシャン）
                 const bgGrad = ctx.createLinearGradient(0, 0, 1024, 2048);
@@ -1187,18 +1211,18 @@
                 ctx.arc(644, 118, 12, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 4. 日付＆スタイリッシュな大型ロック画面時計
+                // 4. 日付＆スタイリッシュな大型ロック画面時計（現在時刻・現在日付）
                 ctx.textAlign = 'center';
                 ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
                 ctx.font = '500 30px "Outfit", "Noto Sans JP", sans-serif';
-                ctx.fillText(isEn ? 'Thursday, Dec 10' : '12月10日 木曜日', 512, 246);
+                ctx.fillText(currentDateStr, 512, 246);
 
                 const clockGrad = ctx.createLinearGradient(512, 290, 512, 495);
                 clockGrad.addColorStop(0, '#ffffff');
                 clockGrad.addColorStop(1, 'rgba(226, 232, 240, 0.86)');
                 ctx.fillStyle = clockGrad;
                 ctx.font = '200 192px "Outfit", "Inter", sans-serif';
-                ctx.fillText('9:41', 512, 398);
+                ctx.fillText(currentTimeStr, 512, 398);
 
                 // 5. ロック画面ウィジェット＆通知カード
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
@@ -1289,16 +1313,30 @@
             }
 
             drawScreenTexture('ja');
+            const screenTexture = new THREE.CanvasTexture(screenCanvas);
+            screenTexture.colorSpace = THREE.SRGBColorSpace;
+
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => {
                     drawScreenTexture(window.currentLang || 'ja');
                     screenTexture.needsUpdate = true;
                 });
             }
-            const screenTexture = new THREE.CanvasTexture(screenCanvas);
-            screenTexture.colorSpace = THREE.SRGBColorSpace;
+
+            // 分が変わったときに自動で待ち受け時計を更新
+            let lastRenderedMinute = formatCurrentLockScreenTime(new Date());
+            setInterval(() => {
+                const activeLang = window.currentLang || 'ja';
+                const nowTimeStr = formatCurrentLockScreenTime(new Date());
+                if (nowTimeStr !== lastRenderedMinute) {
+                    lastRenderedMinute = nowTimeStr;
+                    drawScreenTexture(activeLang);
+                    screenTexture.needsUpdate = true;
+                }
+            }, 5000);
 
             window.updateThreeScreenLang = function (lang) {
+                lastRenderedMinute = formatCurrentLockScreenTime(new Date());
                 drawScreenTexture(lang);
                 screenTexture.needsUpdate = true;
             };
