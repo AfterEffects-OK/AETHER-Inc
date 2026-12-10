@@ -275,7 +275,7 @@
                     </div>
                 </div>
     
-                <!-- バッジ 5 (右上・インタラクティブ3Dフリップトリガー): 48MP トリプルカメラ -->
+                <!-- バッジ 5 (右上・インタラクティブ3Dフリップ＆カメラズームトリガー): 48MP トリプルカメラ -->
                 <div data-parallax-speed="-0.24" class="scrub-layer hidden md:block absolute right-2 lg:right-8 top-6 z-40 pointer-events-auto">
                     <button id="camera-flip-badge" type="button"
                         class="group animate-float-2 glass-card px-5 py-4 rounded-2xl shadow-2xl flex items-center space-x-3.5 border border-brand-accent/60 bg-brand-accent/15 hover:bg-brand-accent/25 hover:scale-105 transition-all cursor-pointer text-left focus:outline-none ring-2 ring-brand-accent/30">
@@ -804,20 +804,43 @@
         import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
         let currentViewMode = 'front';
+        // 逆回転（負のY回転方向）で背面カメラへ回り込む
         let targetYaw = 0.24;
         let userYawOffset = 0;
         let userPitchOffset = 0;
+
+        // カメラズーム・視点フォーカス目標状態
+        const DEFAULT_CAM_POS = new THREE.Vector3(0, 0.08, 6.65);
+        const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0, 0);
+        // 背面カメラアイランド（ローカル: x=0.45, y=1.48, z=-0.155）に近づく視点
+        const CAMERA_ZOOM_POS = new THREE.Vector3(0.45, 1.32, 3.35);
+        const CAMERA_ZOOM_TARGET = new THREE.Vector3(0.42, 1.42, -0.14);
+
+        let desiredCamPos = DEFAULT_CAM_POS.clone();
+        let desiredCamTarget = DEFAULT_CAM_TARGET.clone();
+        let cameraFocusOffset = { x: 0, y: 0 };
 
         window.setHeroPhoneViewThree = function (mode) {
             currentViewMode = mode;
             userYawOffset = 0;
             userPitchOffset = 0;
+
             if (mode === 'back') {
-                targetYaw = Math.PI - 0.22;
+                // 逆回転（-PI 方向）で背面カメラアイランド側へ反転
+                targetYaw = -Math.PI + 0.22;
+                desiredCamPos.copy(CAMERA_ZOOM_POS);
+                desiredCamTarget.copy(CAMERA_ZOOM_TARGET);
+                cameraFocusOffset = { x: 0, y: 0 };
             } else if (mode === 'side') {
                 targetYaw = Math.PI * 0.46;
+                desiredCamPos.copy(DEFAULT_CAM_POS);
+                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
+                cameraFocusOffset = { x: 0, y: 0 };
             } else {
                 targetYaw = 0.24;
+                desiredCamPos.copy(DEFAULT_CAM_POS);
+                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
+                cameraFocusOffset = { x: 0, y: 0 };
             }
         };
 
@@ -836,7 +859,7 @@
             const width = Math.max(container.clientWidth, 280);
             const height = Math.max(container.clientHeight, 380);
             const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-            camera.position.set(0, 0.08, 6.65);
+            camera.position.copy(DEFAULT_CAM_POS);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setSize(width, height);
@@ -851,8 +874,9 @@
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
             controls.enablePan = false;
-            controls.minDistance = 4.4;
+            controls.minDistance = 2.4;
             controls.maxDistance = 13.5;
+            controls.target.copy(DEFAULT_CAM_TARGET);
 
             // スタジオライティング
             const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
@@ -974,7 +998,7 @@
                 return geo;
             }
 
-            // 1. 本体チタニウムフレーム（正面・背面の丸みと側面エッジの押し出し丸みを統一）
+            // 1. 本体チタニウムフレーム
             const bodyGeo = createExtrudedPanelGeo({
                 width: 2.04,
                 height: 4.26,
@@ -990,7 +1014,7 @@
             bodyMesh.receiveShadow = true;
             phoneGroup.add(bodyMesh);
 
-            // 底面 USB-C 充電ポート＆スピーカーグリル（底面最下端 y = -2.17 に合わせて配置）
+            // 底面 USB-C 充電ポート＆スピーカーグリル
             const portGroup = new THREE.Group();
             portGroup.position.set(0, -2.172, 0);
             phoneGroup.add(portGroup);
@@ -1016,7 +1040,6 @@
                 roughness: 0.2
             });
 
-            // 1. ポート外周の金属ベゼルリング（2D角丸長方形を押し出して底面に密着）
             const usbRingShape = createRoundedRectShape(0.48, 0.15, 0.072);
             const usbRingGeo = new THREE.ExtrudeGeometry(usbRingShape, {
                 depth: 0.014,
@@ -1032,7 +1055,6 @@
             usbOuterMesh.position.set(0, 0.004, 0);
             portGroup.add(usbOuterMesh);
 
-            // 2. 差し込み口の暗い窪み（ベゼルよりわずかに下へ出して確実に視認させる）
             const usbHoleShape = createRoundedRectShape(0.41, 0.105, 0.05);
             const usbHoleGeo = new THREE.ExtrudeGeometry(usbHoleShape, {
                 depth: 0.012,
@@ -1044,13 +1066,11 @@
             usbCavityMesh.position.set(0, -0.001, 0);
             portGroup.add(usbCavityMesh);
 
-            // 3. 中央のフラットプレート（USB-C内部端子舌片）
             const usbTongueGeo = new THREE.BoxGeometry(0.24, 0.014, 0.026);
             const usbTongueMesh = new THREE.Mesh(usbTongueGeo, portTongueMat);
             usbTongueMesh.position.set(0, -0.007, 0);
             portGroup.add(usbTongueMesh);
 
-            // 4. 内部の金色接点ピン（上下2列）
             [-0.007, 0.007].forEach((offsetZ) => {
                 const contactStrip = new THREE.Mesh(
                     new THREE.BoxGeometry(0.18, 0.006, 0.005),
@@ -1060,7 +1080,6 @@
                 portGroup.add(contactStrip);
             });
 
-            // 5. ペンタローブネジ（USB-Cポートの左右）
             const screwGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.01, 16);
             [-0.33, 0.33].forEach((sx) => {
                 const screw = new THREE.Mesh(screwGeo, portCollarMat);
@@ -1068,7 +1087,6 @@
                 portGroup.add(screw);
             });
 
-            // 6. 両脇のスピーカーホール（左4穴・右5穴）
             const speakerHoleGeo = new THREE.CylinderGeometry(0.017, 0.017, 0.012, 16);
             [-0.78, -0.69, -0.60, -0.51, 0.48, 0.57, 0.66, 0.75, 0.84].forEach((sx) => {
                 const hole = new THREE.Mesh(speakerHoleGeo, portRecessMat);
@@ -1076,7 +1094,7 @@
                 portGroup.add(hole);
             });
 
-            // 2. 背面ガラスパネル（フレームの丸みに合わせた同心円状R）
+            // 2. 背面ガラスパネル
             const backGeo = createExtrudedPanelGeo({
                 width: 1.96,
                 height: 4.18,
@@ -1091,7 +1109,7 @@
             backMesh.position.z = -0.118;
             phoneGroup.add(backMesh);
 
-            // 背面Æエンブレム（Canvasテクスチャ）
+            // 背面Æエンブレム
             const emblemCanvas = document.createElement('canvas');
             emblemCanvas.width = 256;
             emblemCanvas.height = 256;
@@ -1121,7 +1139,7 @@
             emblemPlane.position.set(0, -0.35, -0.135);
             phoneGroup.add(emblemPlane);
 
-            // フロントディスプレイ（Canvas UI描画・高精細スマホデモ画面）
+            // フロントディスプレイ（Canvas UI描画）
             const screenCanvas = document.createElement('canvas');
             screenCanvas.width = 1024;
             screenCanvas.height = 2048;
@@ -1166,7 +1184,6 @@
                 const currentTimeStr = formatCurrentLockScreenTime(now);
                 const currentDateStr = formatCurrentLockScreenDate(lang, now);
 
-                // 1. 待ち受け壁紙グラデーション（チタニウム×ディープオーシャン）
                 const bgGrad = ctx.createLinearGradient(0, 0, 1024, 2048);
                 bgGrad.addColorStop(0, '#1e293b');
                 bgGrad.addColorStop(0.45, '#0f172a');
@@ -1174,7 +1191,6 @@
                 ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, 1024, 2048);
 
-                // 待ち受け画面のオーロラ光彩
                 const orb1 = ctx.createRadialGradient(740, 520, 20, 740, 520, 720);
                 orb1.addColorStop(0, 'rgba(41, 151, 255, 0.38)');
                 orb1.addColorStop(1, 'rgba(41, 151, 255, 0)');
@@ -1187,7 +1203,6 @@
                 ctx.fillStyle = orb2;
                 ctx.fillRect(0, 0, 1024, 2048);
 
-                // 2. ステータスバー（左：5G、右：バッテリー）
                 ctx.textBaseline = 'middle';
                 ctx.textAlign = 'left';
                 ctx.font = '600 24px Inter, monospace';
@@ -1197,7 +1212,6 @@
                 ctx.textAlign = 'right';
                 ctx.fillText('100%', 940, 118);
 
-                // 3. Dynamic Island（中央上部ノッチ）
                 ctx.fillStyle = '#050506';
                 drawRoundRect(ctx, 312, 70, 400, 96, 48);
                 ctx.fill();
@@ -1212,7 +1226,6 @@
                 ctx.arc(644, 118, 12, 0, Math.PI * 2);
                 ctx.fill();
 
-                // 4. 日付＆スタイリッシュな大型ロック画面時計（現在時刻・現在日付）
                 ctx.textAlign = 'center';
                 ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
                 ctx.font = '500 30px "Outfit", "Noto Sans JP", sans-serif';
@@ -1225,7 +1238,6 @@
                 ctx.font = '200 192px "Outfit", "Inter", sans-serif';
                 ctx.fillText(currentTimeStr, 512, 398);
 
-                // 5. ロック画面ウィジェット＆通知カード
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
                 drawRoundRect(ctx, 84, 540, 856, 170, 40);
                 ctx.fill();
@@ -1242,7 +1254,6 @@
                 ctx.font = '700 34px Inter, "Noto Sans JP", sans-serif';
                 ctx.fillText(isEn ? '48MP Pro Camera Ready' : '48MP プロカメラ スタンバイ中', 124, 654);
 
-                // 追加の通知カード
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
                 drawRoundRect(ctx, 84, 742, 856, 150, 36);
                 ctx.fill();
@@ -1262,7 +1273,6 @@
                     846
                 );
 
-                // 中央の透かし「Æ」エンブレム
                 ctx.save();
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
                 ctx.lineWidth = 4;
@@ -1276,13 +1286,11 @@
                 ctx.fillText('Æ', 512, 1266);
                 ctx.restore();
 
-                // 6. 下部ショートカットボタン（左：フラッシュライト / 右：カメラ — ベクターライン描画）
                 const btnRadius = 56;
                 const leftBtnX = 168;
                 const rightBtnX = 856;
                 const btnY = 1785;
 
-                // ボタン土台（ガラスサークル）
                 [leftBtnX, rightBtnX].forEach((cx) => {
                     ctx.save();
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -1296,7 +1304,6 @@
                     ctx.restore();
                 });
 
-                // 左アイコン：フラッシュライト（落ち着いたグレー）
                 ctx.save();
                 ctx.translate(leftBtnX, btnY);
                 ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
@@ -1305,7 +1312,6 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
-                // ライト本体（上部ヘッドから下部グリップへ）
                 ctx.beginPath();
                 ctx.moveTo(-11, -18);
                 ctx.lineTo(11, -18);
@@ -1320,14 +1326,12 @@
                 ctx.closePath();
                 ctx.stroke();
 
-                // 切り替えスイッチの小さなライン
                 ctx.beginPath();
                 ctx.moveTo(0, 4);
                 ctx.lineTo(0, 11);
                 ctx.stroke();
                 ctx.restore();
 
-                // 右アイコン：カメラ（落ち着いたグレー）
                 ctx.save();
                 ctx.translate(rightBtnX, btnY);
                 ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
@@ -1335,7 +1339,6 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
-                // カメラボディ（角丸長方形＋上部ファインダー突起）
                 drawRoundRect(ctx, -20, -12, 40, 28, 7);
                 ctx.stroke();
 
@@ -1346,7 +1349,6 @@
                 ctx.lineTo(9, -12);
                 ctx.stroke();
 
-                // レンズ外周と中央ドット
                 ctx.beginPath();
                 ctx.arc(0, 2, 7.5, 0, Math.PI * 2);
                 ctx.stroke();
@@ -1357,7 +1359,6 @@
                 ctx.fill();
                 ctx.restore();
 
-                // 7. 下部案内＆ホームバー
                 ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
                 ctx.font = '500 22px Inter, "Noto Sans JP", sans-serif';
                 ctx.textAlign = 'center';
@@ -1380,7 +1381,6 @@
                 });
             }
 
-            // 分が変わったときに自動で待ち受け時計を更新
             let lastRenderedMinute = formatCurrentLockScreenTime(new Date());
             setInterval(() => {
                 const activeLang = window.currentLang || 'ja';
@@ -1398,7 +1398,7 @@
                 screenTexture.needsUpdate = true;
             };
 
-            // 3. フロントディスプレイ（本体・背面と同じ押し出しR設計）
+            // 3. フロントディスプレイ
             const screenGeo = createExtrudedPanelGeo({
                 width: 1.92,
                 height: 4.14,
@@ -1423,7 +1423,7 @@
             screenMesh.position.z = 0.118;
             phoneGroup.add(screenMesh);
 
-            // カメラアイランド（背面左上・正面の角丸とエッジの丸みを強化）
+            // カメラアイランド（背面左上）
             const islandGeo = createExtrudedPanelGeo({
                 width: 0.90,
                 height: 0.94,
@@ -1480,7 +1480,7 @@
             lidarMesh.position.set(0.25, 1.14, -0.195);
             phoneGroup.add(lidarMesh);
 
-            // 側面物理ボタン（右：電源ボタン、左：アクションボタン・音量ボタン）
+            // 側面物理ボタン
             const powerBtn = new THREE.Mesh(
                 new RoundedBoxGeometry(0.045, 0.56, 0.05, 3, 0.015),
                 buttonMat
@@ -1509,7 +1509,7 @@
             volDownBtn.position.set(-1.08, 0.18, 0);
             phoneGroup.add(volDownBtn);
 
-            // スマホ本体のドラッグ移動（平行移動）＆クリック反転・OrbitControls連携
+            // スマホ本体のドラッグ移動＆クリック反転・OrbitControls連携
             let dragMoveOffset = { x: 0, y: 0 };
             let isMovingPhone = false;
             let moveStartPointer = { x: 0, y: 0 };
@@ -1523,7 +1523,6 @@
             const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
             let dragStartWorldPoint = new THREE.Vector3();
 
-            // 右クリックまたは Shift+左ドラッグでスマホを移動（通常ドラッグは回転・ホイールはズーム）
             function shouldMovePhone(event) {
                 if (event.pointerType === 'touch') {
                     return event.shiftKey;
@@ -1580,7 +1579,7 @@
                 } else {
                     const dx = ((e.clientX - moveStartPointer.x) / Math.max(renderer.domElement.clientWidth, 1)) * 4.5;
                     const dy = -((e.clientY - moveStartPointer.y) / Math.max(renderer.domElement.clientHeight, 1)) * 4.5;
-                    dragMoveOffset.x = Math.min(5.5, Math.max(-5.5, moveStartOffset.x + deltaX));
+                    dragMoveOffset.x = Math.min(5.5, Math.max(-5.5, moveStartOffset.x + dx));
                     dragMoveOffset.y = Math.min(2.8, Math.max(-2.8, moveStartOffset.y + dy));
                 }
             });
@@ -1605,9 +1604,11 @@
             renderer.domElement.addEventListener('dblclick', () => {
                 dragMoveOffset.x = 0;
                 dragMoveOffset.y = 0;
+                desiredCamPos.copy(DEFAULT_CAM_POS);
+                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
             });
 
-            // 初期角度（スケールは固定し、ズーム時は素直に拡大）
+            // 初期角度
             phoneGroup.rotation.y = targetYaw;
             phoneGroup.rotation.x = 0.06;
             phoneGroup.scale.setScalar(1.00);
@@ -1618,18 +1619,25 @@
                 requestAnimationFrame(animateThree);
                 const elapsed = clock.getElapsedTime();
 
-                const idleBobY = Math.sin(elapsed * 1.4) * 0.06;
-                const idleTiltX = Math.cos(elapsed * 1.1) * 0.04 + 0.06;
+                const isCameraFocus = currentViewMode === 'back';
+                const idleBobY = Math.sin(elapsed * 1.4) * (isCameraFocus ? 0.025 : 0.06);
+                const idleTiltX = isCameraFocus
+                    ? Math.cos(elapsed * 1.1) * 0.02 + 0.10
+                    : Math.cos(elapsed * 1.1) * 0.04 + 0.06;
                 const subtleYaw = currentViewMode === 'front' ? Math.sin(elapsed * 0.8) * 0.12 : 0;
 
                 const desiredYaw = targetYaw + subtleYaw + userYawOffset;
                 phoneGroup.rotation.y += (desiredYaw - phoneGroup.rotation.y) * 0.085;
                 phoneGroup.rotation.x += (idleTiltX + userPitchOffset - phoneGroup.rotation.x) * 0.085;
 
-                const desiredPosX = dragMoveOffset.x;
-                const desiredPosY = dragMoveOffset.y + idleBobY;
+                const desiredPosX = dragMoveOffset.x + cameraFocusOffset.x;
+                const desiredPosY = dragMoveOffset.y + cameraFocusOffset.y + idleBobY;
                 phoneGroup.position.x += (desiredPosX - phoneGroup.position.x) * 0.14;
                 phoneGroup.position.y += (desiredPosY - phoneGroup.position.y) * 0.14;
+
+                // カメラズーム・視点の滑らかな補間
+                camera.position.lerp(desiredCamPos, 0.085);
+                controls.target.lerp(desiredCamTarget, 0.085);
 
                 controls.update();
                 renderer.render(scene, camera);
