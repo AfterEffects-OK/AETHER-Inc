@@ -1121,11 +1121,182 @@
             emblemPlane.position.set(0, -0.35, -0.135);
             phoneGroup.add(emblemPlane);
 
-            // フロントディスプレイ（Canvas UI描画）
+            // フロントディスプレイ（Canvas UI描画・高精細スマホデモ画面）
             const screenCanvas = document.createElement('canvas');
-            screenCanvas.width = 512;
-            screenCanvas.height = 1024;
+            screenCanvas.width = 1024;
+            screenCanvas.height = 2048;
             const ctx = screenCanvas.getContext('2d');
+
+            function drawRoundRect(c, x, y, w, h, r) {
+                const radius = Math.min(r, w / 2, h / 2);
+                c.beginPath();
+                c.moveTo(x + radius, y);
+                c.arcTo(x + w, y, x + w, y + h, radius);
+                c.arcTo(x + w, y + h, x, y + h, radius);
+                c.arcTo(x, y + h, x, y, radius);
+                c.arcTo(x, y, x + w, y, radius);
+                c.closePath();
+            }
+
+            function drawScreenTexture(lang = 'ja') {
+                const isEn = lang === 'en';
+
+                // 1. 壁紙グラデーション（チタニウム×ディープブルーのデモ壁紙）
+                const bgGrad = ctx.createLinearGradient(0, 0, 1024, 2048);
+                bgGrad.addColorStop(0, '#1e293b');
+                bgGrad.addColorStop(0.45, '#0f172a');
+                bgGrad.addColorStop(1, '#050507');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 1024, 2048);
+
+                // 壁紙のオーロラ光彩
+                const orb1 = ctx.createRadialGradient(780, 460, 20, 780, 460, 680);
+                orb1.addColorStop(0, 'rgba(41, 151, 255, 0.36)');
+                orb1.addColorStop(1, 'rgba(41, 151, 255, 0)');
+                ctx.fillStyle = orb1;
+                ctx.fillRect(0, 0, 1024, 2048);
+
+                const orb2 = ctx.createRadialGradient(260, 1220, 20, 260, 1220, 620);
+                orb2.addColorStop(0, 'rgba(168, 85, 247, 0.24)');
+                orb2.addColorStop(1, 'rgba(168, 85, 247, 0)');
+                ctx.fillStyle = orb2;
+                ctx.fillRect(0, 0, 1024, 2048);
+
+                // 2. ステータスバー（左：時刻、右：5G / バッテリー）
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 32px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('9:41', 84, 118);
+
+                ctx.textAlign = 'right';
+                ctx.font = '600 24px Inter, monospace';
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.fillText('5G   100%', 940, 118);
+
+                // 3. Dynamic Island（中央上部ノッチ）
+                ctx.fillStyle = '#050506';
+                drawRoundRect(ctx, 312, 70, 400, 96, 48);
+                ctx.fill();
+
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath();
+                ctx.arc(376, 118, 20, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(644, 118, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 4. 上部デモウィジェット（AETHER X Pro Max / システムステータス）
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                drawRoundRect(ctx, 72, 230, 880, 270, 44);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = '700 22px Inter, monospace';
+                ctx.fillText(isEn ? 'AETHER OS DEMO • LIVE' : 'AETHER OS デモ • ライブ表示', 112, 286);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 54px Inter, "Noto Sans JP", sans-serif';
+                ctx.fillText('AETHER X Pro Max', 112, 356);
+
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+                ctx.font = '500 28px Inter, "Noto Sans JP", sans-serif';
+                ctx.fillText(
+                    isEn ? 'A19 Pro • 120Hz ProMotion • 48MP Pro' : 'A19 Pro • 120Hz ProMotion • 48MPカメラ',
+                    112,
+                    428
+                );
+
+                // 5. アプリアイコングリッド（4列 × 3行）
+                const apps = [
+                    { label: isEn ? 'Camera' : 'カメラ', bg: '#2563eb', glyph: '48MP' },
+                    { label: isEn ? 'Photos' : '写真', bg: '#ec4899', glyph: 'Æ' },
+                    { label: isEn ? 'Maps' : 'マップ', bg: '#10b981', glyph: 'NAV' },
+                    { label: isEn ? 'Weather' : '天気', bg: '#0ea5e9', glyph: '22°' },
+                    { label: isEn ? 'Music' : 'ミュージック', bg: '#f43f5e', glyph: '♪' },
+                    { label: isEn ? 'Notes' : 'メモ', bg: '#f59e0b', glyph: '✎' },
+                    { label: isEn ? 'Studio' : 'スタジオ', bg: '#8b5cf6', glyph: '4K' },
+                    { label: isEn ? 'AI Hub' : 'AIハブ', bg: '#06b6d4', glyph: 'AI' },
+                    { label: isEn ? 'Wallet' : 'ウォレット', bg: '#334155', glyph: '¥' },
+                    { label: isEn ? 'Fitness' : 'フィットネス', bg: '#22c55e', glyph: '♥' },
+                    { label: isEn ? 'Store' : 'ストア', bg: '#3b82f6', glyph: 'SHOP' },
+                    { label: isEn ? 'Settings' : '設定', bg: '#64748b', glyph: '⚙' }
+                ];
+
+                const cols = 4;
+                const iconSize = 156;
+                const startX = 112;
+                const startY = 565;
+                const gapX = 214;
+                const gapY = 248;
+
+                apps.forEach((app, idx) => {
+                    const col = idx % cols;
+                    const row = Math.floor(idx / cols);
+                    const x = startX + col * gapX;
+                    const y = startY + row * gapY;
+
+                    ctx.fillStyle = app.bg;
+                    drawRoundRect(ctx, x, y, iconSize, iconSize, 38);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = app.glyph.length >= 3 ? '800 34px Inter, sans-serif' : '800 52px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(app.glyph, x + iconSize / 2, y + iconSize / 2 + 2);
+
+                    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                    ctx.font = '500 22px Inter, "Noto Sans JP", sans-serif';
+                    ctx.fillText(app.label, x + iconSize / 2, y + iconSize + 30);
+                });
+
+                // 6. 下部ドック（4アイコン）
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                drawRoundRect(ctx, 72, 1715, 880, 210, 54);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const dockApps = [
+                    { bg: '#16a34a', glyph: '☎' },
+                    { bg: '#22c55e', glyph: '✉' },
+                    { bg: '#2563eb', glyph: '◎' },
+                    { bg: '#f97316', glyph: '▶' }
+                ];
+
+                dockApps.forEach((dApp, i) => {
+                    const dx = 112 + i * 214;
+                    const dy = 1742;
+                    ctx.fillStyle = dApp.bg;
+                    drawRoundRect(ctx, dx, dy, iconSize, iconSize, 38);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '800 54px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(dApp.glyph, dx + iconSize / 2, dy + iconSize / 2 + 2);
+                });
+
+                // 7. ホームバー
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                drawRoundRect(ctx, 362, 1982, 300, 12, 6);
+                ctx.fill();
+                ctx.textBaseline = 'alphabetic';
+            }
 
             function drawScreenTexture(lang = 'ja') {
                 // 1. ダークストーン〜ブラックのグラデーション背景
