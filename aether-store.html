@@ -383,34 +383,43 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-28 sm:space-y-36 relative z-10">
 
             <!-- 特徴 1: カメラシステム -->
-            <div class="scrub-feature-row grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center" data-direction="left">
-                <div class="lg:col-span-6 scrub-media">
-                    <div class="glass-card rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
-                        <div class="absolute -top-20 -left-20 w-64 h-64 bg-brand-accent/20 rounded-full blur-3xl pointer-events-none"></div>
-                        <div class="relative z-10 flex flex-col items-center justify-center py-6">
-                            <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-[2.5rem] bg-gradient-to-br from-zinc-800 via-zinc-900 to-black border border-white/20 p-5 shadow-2xl relative flex items-center justify-center">
-                                <div class="absolute top-4 left-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
-                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-blue-950 via-slate-950 to-black border border-cyan-400/40 flex items-center justify-center">
-                                        <div class="w-6 h-6 rounded-full bg-indigo-950 border border-sky-400/60"></div>
-                                    </div>
-                                </div>
-                                <div class="absolute bottom-4 left-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
-                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-blue-950 via-slate-950 to-black border border-purple-400/40 flex items-center justify-center">
-                                        <div class="w-6 h-6 rounded-full bg-indigo-950 border border-purple-400/60"></div>
-                                    </div>
-                                </div>
-                                <div class="absolute top-1/2 -translate-y-1/2 right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
-                                    <div class="w-full h-full rounded-full bg-gradient-to-br from-slate-900 via-zinc-950 to-black border border-cyan-400/40 flex items-center justify-center">
-                                        <div class="w-6 h-4 rounded-sm bg-blue-950 border border-sky-400/60"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="mt-6 flex items-center space-x-3 text-xs font-mono text-cyan-300">
-                                <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30">24mm FUSION</span>
-                                <span class="px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30">13mm ULTRA WIDE</span>
-                                <span class="px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30">120mm 5X</span>
+            <div class="relative z-10 flex flex-col items-center justify-center py-6">
+                    <!-- 3Dモデル準拠のカメラアイランド（#2c2a28 クリアコート＆3眼＋フラッシュ/LiDAR） -->
+                    <div class="w-48 h-52 sm:w-56 sm:h-60 rounded-[2.6rem] bg-gradient-to-br from-[#35322f] via-[#2c2a28] to-[#191816] border border-white/15 p-4 shadow-[0_20px_40px_rgba(0,0,0,0.75),inset_0_1px_1px_rgba(255,255,255,0.22)] relative">
+                        <!-- 右側：上下2つのレンズ -->
+                        <div class="absolute top-4 right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br from-[#0d2347] via-[#061229] to-black border border-cyan-400/35 flex items-center justify-center relative">
+                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#091533] border border-sky-300/50 shadow-inner"></div>
+                                <div class="w-2 h-2 rounded-full bg-cyan-200/45 blur-[1px] absolute top-2.5 right-3"></div>
                             </div>
                         </div>
+
+                        <div class="absolute bottom-4 right-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br from-[#161a3d] via-[#061229] to-black border border-purple-400/35 flex items-center justify-center relative">
+                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#120d2e] border border-purple-300/50 shadow-inner"></div>
+                                <div class="w-2 h-2 rounded-full bg-purple-200/45 blur-[1px] absolute top-2.5 right-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- 左側中央：3つ目のレンズ -->
+                        <div class="absolute top-1/2 -translate-y-1/2 left-4 w-16 h-16 sm:w-20 sm:h-20 rounded-full lens-bezel-metal p-1.5 shadow-xl">
+                            <div class="w-full h-full rounded-full bg-gradient-to-br from-[#0b2545] via-[#061229] to-black border border-sky-400/35 flex items-center justify-center relative">
+                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#071936] border border-cyan-300/50 shadow-inner"></div>
+                                <div class="w-2 h-2 rounded-full bg-sky-200/45 blur-[1px] absolute top-2.5 right-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- 左上：フラッシュ -->
+                        <div class="absolute top-5 left-7 sm:left-8 w-4 h-4 rounded-full bg-gradient-to-br from-amber-100 to-amber-300 shadow-[0_0_10px_rgba(253,230,138,0.55)] border border-amber-200/70" title="True Tone Flash"></div>
+
+                        <!-- 左下：LiDAR スキャナ -->
+                        <div class="absolute bottom-5 left-7 sm:left-8 w-4 h-4 rounded-full bg-gradient-to-br from-zinc-700 to-zinc-950 border border-white/20 shadow-inner" title="LiDAR Scanner"></div>
+                    </div>
+
+                    <div class="mt-6 flex items-center space-x-3 text-xs font-mono text-cyan-300">
+                        <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30">24mm FUSION</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30">13mm ULTRA WIDE</span>
+                        <span class="px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30">120mm 5X</span>
                     </div>
                 </div>
 
