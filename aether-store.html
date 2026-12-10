@@ -275,7 +275,7 @@
                     </div>
                 </div>
     
-                <!-- バッジ 5 (右上・インタラクティブ3Dフリップ＆カメラズームトリガー): 48MP トリプルカメラ -->
+                <!-- バッジ 5 (右上・バッジ5専用 回転+拡大+位置移動トリガー): 48MP トリプルカメラ -->
                 <div data-parallax-speed="-0.24" class="scrub-layer hidden md:block absolute right-2 lg:right-8 top-6 z-40 pointer-events-auto">
                     <button id="camera-flip-badge" type="button"
                         class="group animate-float-2 glass-card px-5 py-4 rounded-2xl shadow-2xl flex items-center space-x-3.5 border border-brand-accent/60 bg-brand-accent/15 hover:bg-brand-accent/25 hover:scale-105 transition-all cursor-pointer text-left focus:outline-none ring-2 ring-brand-accent/30">
@@ -286,11 +286,11 @@
                             <div class="flex items-center space-x-1.5">
                                 <span data-i18n="badgeCameraTitle" class="text-xs font-bold text-white">48MP トリプルカメラ</span>
                                 <span data-i18n="badgeCameraTag" class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-accent text-white uppercase tracking-wider">
-                                    3D反転
+                                    回転・拡大・移動
                                 </span>
                             </div>
                             <div class="text-[11px] text-cyan-200 mt-0.5 flex items-center">
-                                <span data-i18n="badgeCameraHint">ホバーで背面レンズを見る</span>
+                                <span data-i18n="badgeCameraHint">ホバーで回転・拡大・位置移動</span>
                                 <svg class="w-3.5 h-3.5 ml-1 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                                 </svg>
@@ -330,7 +330,7 @@
                     <button id="mobile-camera-flip-btn" type="button"
                         class="glass-card px-3.5 py-2 rounded-full border border-brand-accent/70 bg-brand-accent/20 text-xs font-semibold text-white flex items-center space-x-1.5 active:scale-95 transition-transform">
                         <span class="w-2 h-2 rounded-full bg-brand-accent animate-ping"></span>
-                        <span data-i18n="mobileCamBtn">48MP カメラ（背面表示）</span>
+                        <span data-i18n="mobileCamBtn">48MP カメラ（回転・拡大・移動）</span>
                     </button>
                     <button id="mobile-titanium-side-btn" type="button"
                         class="glass-card px-3.5 py-2 rounded-full border border-amber-400/70 bg-amber-500/20 text-xs font-semibold text-amber-100 flex items-center space-x-1.5 active:scale-95 transition-transform">
@@ -803,7 +803,10 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+        // 'front' | 'side' | 'badge5'
         let currentViewMode = 'front';
+        let isBadge5Active = false;
+
         // 逆回転（負のY回転方向）で背面カメラへ回り込む
         let targetYaw = 0.24;
         let userYawOffset = 0;
@@ -811,39 +814,55 @@
 
         const DEFAULT_CAM_POS = new THREE.Vector3(0, 0.08, 6.65);
         const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 0, 0);
-        const CAMERA_ZOOM_DISTANCE = 3.45;
+        const BADGE5_ZOOM_DISTANCE = 3.45;
+        const BADGE5_POSITION_OFFSET = { x: 0.35, y: -0.18 };
 
         let desiredCamPos = DEFAULT_CAM_POS.clone();
         let desiredCamTarget = DEFAULT_CAM_TARGET.clone();
-        let cameraFocusOffset = { x: 0, y: 0 };
+        let shouldTransitionCamera = false;
+
+        function setBadge5Transform(enabled) {
+            isBadge5Active = Boolean(enabled);
+            if (isBadge5Active) {
+                currentViewMode = 'badge5';
+                userYawOffset = 0;
+                userPitchOffset = 0;
+                targetYaw = -Math.PI + 0.22;
+                shouldTransitionCamera = true;
+            } else {
+                if (currentViewMode === 'badge5') {
+                    currentViewMode = 'front';
+                    targetYaw = 0.24;
+                }
+                desiredCamPos.copy(DEFAULT_CAM_POS);
+                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
+                shouldTransitionCamera = true;
+            }
+        }
 
         window.setHeroPhoneViewThree = function (mode) {
+            if (mode === 'badge5' || mode === 'back') {
+                setBadge5Transform(true);
+                return;
+            }
+
+            setBadge5Transform(false);
             currentViewMode = mode;
             userYawOffset = 0;
             userPitchOffset = 0;
 
-            if (mode === 'back') {
-                // 逆回転（-PI 方向）で背面カメラアイランド側へ反転
-                targetYaw = -Math.PI + 0.22;
-                cameraFocusOffset = { x: 0, y: 0 };
-            } else if (mode === 'side') {
+            if (mode === 'side') {
                 targetYaw = Math.PI * 0.46;
-                desiredCamPos.copy(DEFAULT_CAM_POS);
-                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
-                cameraFocusOffset = { x: 0, y: 0 };
             } else {
                 targetYaw = 0.24;
-                desiredCamPos.copy(DEFAULT_CAM_POS);
-                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
-                cameraFocusOffset = { x: 0, y: 0 };
             }
         };
 
         window.toggleHeroPhoneFlipThree = function () {
-            if (currentViewMode === 'front') {
-                window.setHeroPhoneViewThree('back');
-            } else {
+            if (isBadge5Active) {
                 window.setHeroPhoneViewThree('front');
+            } else {
+                window.setHeroPhoneViewThree('badge5');
             }
         };
 
@@ -869,9 +888,19 @@
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
             controls.enablePan = false;
+            controls.enableZoom = false; // 自由回転時の勝手に拡大を防止
             controls.minDistance = 2.4;
             controls.maxDistance = 13.5;
             controls.target.copy(DEFAULT_CAM_TARGET);
+
+            // ユーザーが自由回転（ドラッグ）を始めたら、バッジ5の自動カメラ追従・拡大を解除
+            controls.addEventListener('start', () => {
+                shouldTransitionCamera = false;
+                if (isBadge5Active) {
+                    isBadge5Active = false;
+                    currentViewMode = 'front';
+                }
+            });
 
             // スタジオライティング
             const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
@@ -1583,23 +1612,16 @@
                     isMovingPhone = false;
                     controls.enabled = true;
                     renderer.domElement.style.cursor = '';
-                    return;
-                }
-
-                if (
-                    e.target === renderer.domElement &&
-                    !hasDraggedDistance &&
-                    Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) <= 6
-                ) {
-                    window.toggleHeroPhoneFlipThree();
                 }
             });
 
             renderer.domElement.addEventListener('dblclick', () => {
                 dragMoveOffset.x = 0;
                 dragMoveOffset.y = 0;
-                desiredCamPos.copy(DEFAULT_CAM_POS);
-                desiredCamTarget.copy(DEFAULT_CAM_TARGET);
+                setBadge5Transform(false);
+                camera.position.copy(DEFAULT_CAM_POS);
+                controls.target.copy(DEFAULT_CAM_TARGET);
+                shouldTransitionCamera = false;
             });
 
             // 初期角度
@@ -1615,41 +1637,55 @@
                 requestAnimationFrame(animateThree);
                 const elapsed = clock.getElapsedTime();
 
-                const isCameraFocus = currentViewMode === 'back';
-                const idleBobY = Math.sin(elapsed * 1.4) * (isCameraFocus ? 0.02 : 0.06);
-                const idleTiltX = isCameraFocus
-                    ? Math.cos(elapsed * 1.1) * 0.015 + 0.08
-                    : Math.cos(elapsed * 1.1) * 0.04 + 0.06;
-                const subtleYaw = currentViewMode === 'front' ? Math.sin(elapsed * 0.8) * 0.12 : 0;
+                // バッジ5のときのみ「回転＋拡大＋位置移動」を実行
+                if (isBadge5Active) {
+                    const idleBobY = Math.sin(elapsed * 1.4) * 0.02;
+                    const idleTiltX = Math.cos(elapsed * 1.1) * 0.015 + 0.08;
 
-                const desiredYaw = targetYaw + subtleYaw + userYawOffset;
-                phoneGroup.rotation.y += (desiredYaw - phoneGroup.rotation.y) * 0.085;
-                phoneGroup.rotation.x += (idleTiltX + userPitchOffset - phoneGroup.rotation.x) * 0.085;
+                    phoneGroup.rotation.y += (targetYaw - phoneGroup.rotation.y) * 0.085;
+                    phoneGroup.rotation.x += (idleTiltX - phoneGroup.rotation.x) * 0.085;
 
-                const desiredPosX = dragMoveOffset.x + cameraFocusOffset.x;
-                const desiredPosY = dragMoveOffset.y + cameraFocusOffset.y + idleBobY;
-                phoneGroup.position.x += (desiredPosX - phoneGroup.position.x) * 0.14;
-                phoneGroup.position.y += (desiredPosY - phoneGroup.position.y) * 0.14;
+                    const desiredPosX = dragMoveOffset.x + BADGE5_POSITION_OFFSET.x;
+                    const desiredPosY = dragMoveOffset.y + BADGE5_POSITION_OFFSET.y + idleBobY;
+                    phoneGroup.position.x += (desiredPosX - phoneGroup.position.x) * 0.14;
+                    phoneGroup.position.y += (desiredPosY - phoneGroup.position.y) * 0.14;
 
-                phoneGroup.updateMatrixWorld(true);
+                    phoneGroup.updateMatrixWorld(true);
 
-                if (isCameraFocus) {
-                    // カメラアイランドの現在ワールド座標を画面中央の注視点に追従させる
                     islandMesh.getWorldPosition(islandWorldPos);
                     desiredCamTarget.copy(islandWorldPos);
 
-                    // カメラの現在方向ベクトルを維持しながら、カメラアイランドから一定距離までズームイン
                     viewDirVec.subVectors(camera.position, controls.target);
                     if (viewDirVec.lengthSq() < 0.0001) {
                         viewDirVec.set(0, 0, 1);
                     } else {
                         viewDirVec.normalize();
                     }
-                    desiredCamPos.copy(desiredCamTarget).addScaledVector(viewDirVec, CAMERA_ZOOM_DISTANCE);
-                }
+                    desiredCamPos.copy(desiredCamTarget).addScaledVector(viewDirVec, BADGE5_ZOOM_DISTANCE);
 
-                camera.position.lerp(desiredCamPos, 0.085);
-                controls.target.lerp(desiredCamTarget, 0.085);
+                    camera.position.lerp(desiredCamPos, 0.085);
+                    controls.target.lerp(desiredCamTarget, 0.085);
+                } else {
+                    // バッジ5以外：拡大・位置移動は行わず、側面表示(side)や自由回転を妨げない
+                    if (currentViewMode === 'side') {
+                        phoneGroup.rotation.y += (targetYaw - phoneGroup.rotation.y) * 0.085;
+                    }
+                    phoneGroup.position.x += (dragMoveOffset.x - phoneGroup.position.x) * 0.14;
+                    phoneGroup.position.y += (dragMoveOffset.y - phoneGroup.position.y) * 0.14;
+
+                    if (shouldTransitionCamera) {
+                        camera.position.lerp(desiredCamPos, 0.1);
+                        controls.target.lerp(desiredCamTarget, 0.1);
+                        if (
+                            camera.position.distanceTo(desiredCamPos) < 0.01 &&
+                            controls.target.distanceTo(desiredCamTarget) < 0.01
+                        ) {
+                            camera.position.copy(desiredCamPos);
+                            controls.target.copy(desiredCamTarget);
+                            shouldTransitionCamera = false;
+                        }
+                    }
+                }
 
                 controls.update();
                 renderer.render(scene, camera);
@@ -1690,12 +1726,12 @@
                 badgeTitaniumHint: 'ホバーで側面フレームを見る',
                 badgeDisplaySub: 'ピーク輝度 3,000ニト',
                 badgeCameraTitle: '48MP トリプルカメラ',
-                badgeCameraTag: '3D反転',
-                badgeCameraHint: 'ホバーで背面レンズを見る',
+                badgeCameraTag: '回転・拡大・移動',
+                badgeCameraHint: 'ホバーで回転・拡大・位置移動',
                 badgeProCamSub: '48MP Fusion / 超広角 / テトラプリズム望遠 + LiDAR',
                 badgeBatteryTitle: '最大32時間 連続再生',
                 badgeBatterySub: 'MagSafe 35W高速ワイヤレス充電',
-                mobileCamBtn: '48MP カメラ（背面表示）',
+                mobileCamBtn: '48MP カメラ（回転・拡大・移動）',
                 mobileTitBtn: 'グレード5 チタニウム（側面表示）',
                 mobileBatPill: '最大32時間バッテリー',
                 threeHint: 'ドラッグで自由回転・右ドラッグ/Shift+ドラッグで移動・ダブルクリックで位置リセット',
@@ -1781,12 +1817,12 @@
                 badgeTitaniumHint: 'Hover to inspect side frame',
                 badgeDisplaySub: '3,000 nits Peak Brightness',
                 badgeCameraTitle: '48MP Triple Camera',
-                badgeCameraTag: '3D FLIP',
-                badgeCameraHint: 'Hover to inspect rear lenses',
+                badgeCameraTag: 'ORBIT • ZOOM • MOVE',
+                badgeCameraHint: 'Hover to orbit, zoom & shift',
                 badgeProCamSub: '48MP Fusion / Ultra Wide / Tetraprism Telephoto + LiDAR',
                 badgeBatteryTitle: 'Up to 32 Hours Playback',
                 badgeBatterySub: '35W MagSafe Fast Wireless Charging',
-                mobileCamBtn: '48MP Camera (Rear View)',
+                mobileCamBtn: '48MP Camera (Orbit • Zoom • Move)',
                 mobileTitBtn: 'Grade 5 Titanium (Side View)',
                 mobileBatPill: 'Up to 32H Battery',
                 threeHint: 'Drag to orbit • Right-drag/Shift+drag to move • Double-click to reset position',
@@ -2979,19 +3015,20 @@
                 openLegalPage(null, initialHash);
             }
 
+            // バッジ5のみ「回転＋拡大＋位置移動」を発動
             const cameraBadge = document.getElementById('camera-flip-badge');
             const mobileCameraBtn = document.getElementById('mobile-camera-flip-btn');
             const titaniumBadge = document.getElementById('titanium-side-badge');
             const mobileTitaniumBtn = document.getElementById('mobile-titanium-side-btn');
 
             if (cameraBadge) {
-                cameraBadge.addEventListener('mouseenter', () => setHeroPhoneView('back'));
+                cameraBadge.addEventListener('mouseenter', () => setHeroPhoneView('badge5'));
                 cameraBadge.addEventListener('mouseleave', () => setHeroPhoneView('front'));
-                cameraBadge.addEventListener('click', () => setHeroPhoneView(heroViewMode === 'back' ? 'front' : 'back'));
+                cameraBadge.addEventListener('click', () => setHeroPhoneView(heroViewMode === 'badge5' ? 'front' : 'badge5'));
             }
 
             if (mobileCameraBtn) {
-                mobileCameraBtn.addEventListener('click', () => setHeroPhoneView(heroViewMode === 'back' ? 'front' : 'back'));
+                mobileCameraBtn.addEventListener('click', () => setHeroPhoneView(heroViewMode === 'badge5' ? 'front' : 'badge5'));
             }
 
             if (titaniumBadge) {
