@@ -1160,8 +1160,17 @@
             screenMesh.position.z = 0.118;
             phoneGroup.add(screenMesh);
 
-            // カメラアイランド（背面左上）
-            const islandGeo = new RoundedBoxGeometry(0.96, 1.0, 0.08, 5, 0.2);
+            // カメラアイランド（背面左上・正面の角丸とエッジの丸みを強化）
+            const islandGeo = createExtrudedPanelGeo({
+                width: 0.90,
+                height: 0.94,
+                cornerRadius: 0.34, // 土台の4隅を大きめの角丸に
+                depth: 0.045,
+                bevelSize: 0.025, // エッジの丸み幅
+                bevelThickness: 0.025, // 前後方向のエッジ丸み厚み
+                bevelSegments: 10,
+                curveSegments: 32
+            });
             const islandMesh = new THREE.Mesh(islandGeo, cameraIslandMat);
             islandMesh.position.set(0.45, 1.48, -0.155);
             phoneGroup.add(islandMesh);
